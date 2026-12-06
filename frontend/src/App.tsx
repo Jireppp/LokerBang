@@ -16,6 +16,8 @@ export const App: React.FC = () => {
   const [sheetsConfigured, setSheetsConfigured] = useState<boolean>(false);
   const [isLoadingJobs, setIsLoadingJobs] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   const [selectedRoles, setSelectedRoles] = useState<string[]>([
     "system_analyst",
@@ -45,7 +47,7 @@ export const App: React.FC = () => {
     Record<string, PortalRunState>
   >({});
   const [lastTelemetryText, setLastTelemetryText] = useState<string>(
-    "Menunggu perintah penarikan atau pembaruan lembar kerja."
+    "Siap memindai lowongan terbaru dari 7 portal."
   );
 
   const pollIntervalRef = useRef<number | null>(null);
@@ -65,23 +67,25 @@ export const App: React.FC = () => {
       const latestStamp = data.jobs[0]?.timestamp_scraped;
       if (refreshSheets) {
         setLastTelemetryText(
-          `Sinkronisasi selesai (${data.count} baris dimuat dari ${
+          `Sinkronisasi selesai: ${data.count} lowongan dimuat dari ${
             data.source === "sheets" ? "Google Sheets" : "cache lokal"
-          }).`
+          }.`
         );
       } else if (latestStamp) {
         setLastTelemetryText(
-          `Tangkapan terakhir tercatat pada ${latestStamp} WIB (${data.count} posisi aktif).`
+          `Pembaruan terakhir ${latestStamp} WIB (${data.count} lowongan aktif).`
         );
       } else {
         setLastTelemetryText(
-          "Belum ada rekaman lowongan. Jalankan penarikan untuk mengisi Job_Tracker."
+          "Belum ada data lowongan. Tekan Tarik Lowongan untuk memulai."
         );
       }
-    } catch (err: any) {
-      setLastTelemetryText(
-        `Gagal memuat daftar lowongan: ${err.message || "Periksa koneksi server API pada port 8000."}`
-      );
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Periksa koneksi server API pada port 8000.";
+      setLastTelemetryText(`Gagal memuat daftar lowongan: ${msg}`);
     } finally {
       setIsLoadingJobs(false);
       setIsRefreshing(false);
@@ -136,7 +140,7 @@ export const App: React.FC = () => {
             ? `${st.finished_at} WIB`
             : "baru saja";
           setLastTelemetryText(
-            `Penarikan selesai pada ${finishedAt}: ${newCount} lowongan baru ditambahkan dari ${totalScraped} hasil pindaian.`
+            `Penarikan selesai (${finishedAt}): ${newCount} lowongan baru dari ${totalScraped} hasil pindaian.`
           );
           await loadData(false);
         }
@@ -161,120 +165,130 @@ export const App: React.FC = () => {
         days: 14,
       });
       startPolling();
-    } catch (err: any) {
-      setLastTelemetryText(
-        `Gagal memulai penarikan: ${err.message || "Periksa koneksi backend FastAPI."}`
-      );
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Periksa koneksi backend FastAPI.";
+      setLastTelemetryText(`Gagal memulai penarikan: ${msg}`);
     }
   };
 
   const handleStatusChange = async (url: string, newStatus: JobStatus) => {
-    const res = await updateJobStatus(url, newStatus);
-    setJobs((prev) =>
-      prev.map((j) => (j.url === url ? { ...j, status: res.job.status } : j))
-    );
-    setLastTelemetryText(
-      `Status untuk “${res.job.title}” (${res.job.company}) disimpan sebagai ${newStatus}.`
-    );
+    setStatusError(null);
+    const targetJob = jobs.find((j) => j.url === url);
+    try {
+      const res = await updateJobStatus(url, newStatus);
+      setJobs((prev) =>
+        prev.map((j) => (j.url === url ? { ...j, status: res.job.status } : j))
+      );
+      setLastTelemetryText(
+        `Status “${res.job.title}” (${res.job.company}) diperbarui ke ${newStatus}.`
+      );
+    } catch (err: unknown) {
+      const detail =
+        err instanceof Error && err.message
+          ? err.message
+          : "Periksa koneksi backend API pada port 8000.";
+      const jobLabel = targetJob ? `“${targetJob.title}”` : "lowongan ini";
+      setStatusError(
+        `Gagal menyimpan status untuk ${jobLabel} ke ${newStatus}. ${detail} Coba pilih ulang statusnya.`
+      );
+    }
   };
 
   return (
-    <div className="app-shell">
-      {/* Top Instrument Bar */}
-      <header className="app-header">
-        <div className="container app-header__inner">
-          <div className="app-brand">
-            <a
-              href="/"
-              aria-label="Beranda LokerBang"
-              className="app-wordmark"
-            >
+    <div className="guide-shell">
+      <div className="guide-workspace">
+        {/* Left Compact Guide Rail */}
+        <aside className="guide-rail" aria-label="Kontrol dan ringkasan LokerBang">
+          {/* Decorative Organic Meadow-Green Corner Lobe */}
+          <svg
+            className="rail-lobe"
+            viewBox="0 0 220 120"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 0H214C198 42 162 56 124 62C78 69 44 82 14 114L0 120V0Z"
+              fill="var(--color-land)"
+            />
+          </svg>
+
+          <header className="rail-brand">
+            <a href="/" aria-label="Beranda LokerBang" className="rail-wordmark">
               LokerBang
             </a>
-            <span className="app-brand__sep" aria-hidden="true">
-              /
-            </span>
-            <h1 className="app-brand__sub" style={{ margin: 0 }}>
-              Pemantauan 5 kategori role IT pada 7 portal kerja
-            </h1>
-          </div>
-
-          <div className="app-telemetry-meta">
-            <span className="signal-readout">
+            <div className="rail-sync">
               <span
-                className={`pin ${sheetsConfigured ? "pin--sky" : ""}`}
+                className={`status-dot ${
+                  isRunning
+                    ? "status-dot--coral"
+                    : sheetsConfigured
+                      ? "status-dot--land"
+                      : "status-dot--pond"
+                }`}
                 aria-hidden="true"
               />
-              <span>
-                {sheetsConfigured
-                  ? "Lembar kerja: Job_Tracker (10 kolom)"
-                  : "Penyimpanan: Cache lokal"}
-              </span>
-            </span>
-
-            <span className="signal-readout measure">
-              <span
-                className={`pin ${isRunning ? "pin--orange" : "pin--ink"}`}
-                aria-hidden="true"
-              />
-              <span>
+              <span className="rail-sync__text">
                 {isRunning
-                  ? `Menarik data (${elapsedSeconds}s WIB)`
-                  : "Status mesin: Siap (WIB)"}
+                  ? `Menarik data · ${elapsedSeconds}d`
+                  : sheetsConfigured
+                    ? "Job_Tracker · WIB"
+                    : `Cache lokal (${source}) · WIB`}
               </span>
-            </span>
-          </div>
-        </div>
-      </header>
+            </div>
+          </header>
 
-      {/* Main Telemetry Workspace */}
-      <main className="container app-main">
-        {/* Corner-Ticked Command Well */}
-        <ScraperControls
-          selectedRoles={selectedRoles}
-          onToggleRole={(r) => handleToggle(selectedRoles, setSelectedRoles, r)}
-          selectedLocations={selectedLocations}
-          onToggleLocation={(l) =>
-            handleToggle(selectedLocations, setSelectedLocations, l)
-          }
-          selectedPortals={selectedPortals}
-          onTogglePortal={(p) =>
-            handleToggle(selectedPortals, setSelectedPortals, p)
-          }
-          portalStatus={portalStatus}
-          isRunning={isRunning}
-          elapsedSeconds={elapsedSeconds}
-          currentStep={currentStep}
-          lastTelemetryText={lastTelemetryText}
-          onRunScraper={handleRunScraper}
-          onRefreshSheets={() => loadData(true)}
-          isRefreshing={isRefreshing}
-        />
+          <ScraperControls
+            selectedRoles={selectedRoles}
+            onToggleRole={(r) => handleToggle(selectedRoles, setSelectedRoles, r)}
+            selectedLocations={selectedLocations}
+            onToggleLocation={(l) =>
+              handleToggle(selectedLocations, setSelectedLocations, l)
+            }
+            selectedPortals={selectedPortals}
+            onTogglePortal={(p) =>
+              handleToggle(selectedPortals, setSelectedPortals, p)
+            }
+            portalStatus={portalStatus}
+            isRunning={isRunning}
+            elapsedSeconds={elapsedSeconds}
+            currentStep={currentStep}
+            lastTelemetryText={lastTelemetryText}
+            onRunScraper={handleRunScraper}
+            onRefreshSheets={() => loadData(true)}
+            isRefreshing={isRefreshing}
+          />
 
-        {/* Hairline-Parted Measurements Strip */}
-        <StatsCards
-          jobs={jobs}
-          source={source}
-          sheetsConfigured={sheetsConfigured}
-        />
+          <StatsCards
+            jobs={jobs}
+            statusFilter={statusFilter}
+            onSelectStatus={setStatusFilter}
+          />
+        </aside>
 
-        {/* Full-Width Ruled Job Ledger */}
-        <JobTable
-          jobs={jobs}
-          isLoading={isLoadingJobs}
-          onStatusChange={handleStatusChange}
-        />
-      </main>
+        {/* Right Main Job Ledger */}
+        <main className="guide-main">
+          <JobTable
+            jobs={jobs}
+            isLoading={isLoadingJobs}
+            statusFilter={statusFilter}
+            statusError={statusError}
+            onDismissStatusError={() => setStatusError(null)}
+            onStatusFilterChange={setStatusFilter}
+            onStatusChange={handleStatusChange}
+          />
+        </main>
+      </div>
 
-      {/* Footer */}
-      <footer className="app-footer">
-        <div className="container app-footer__inner">
+      <footer className="guide-footer">
+        <div className="guide-footer__inner">
           <span>
-            LokerBang: Bandung Raya &amp; Jabodetabek (LinkedIn, Jobstreet,
-            Glints, Kalibrr, Dealls, Tech in Asia, Indeed)
+            LokerBang · Bandung Raya &amp; Jabodetabek (7 Portal Indonesia)
           </span>
-          <span className="measure">
-            Sinkronisasi dua arah: Job_Tracker &amp; jobs_cache.json (WIB UTC+7)
+          <span className="num">
+            Jendela pantau ≤ 14 hari · Sinkronisasi Google Sheets (WIB UTC+7)
           </span>
         </div>
       </footer>

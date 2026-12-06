@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T13:41:00Z",
+  "title": "Design System: LokerBang",
+  "extensions": {
+    "colorMeta": {
+      "meadow-land": {
+        "role": "primary",
+        "displayName": "Meadow Land",
+        "canonical": "#8ed462",
+        "tonalRamp": [
+          "oklch(22% 0.08 132)",
+          "oklch(34% 0.11 132)",
+          "oklch(46% 0.14 132)",
+          "oklch(58% 0.16 132)",
+          "oklch(70% 0.17 132)",
+          "oklch(81% 0.16 132)",
+          "oklch(89% 0.10 132)",
+          "oklch(95% 0.04 132)"
+        ]
+      },
+      "meadow-land-hover": {
+        "role": "primary",
+        "displayName": "Meadow Land Hover",
+        "canonical": "#7ec950",
+        "tonalRamp": [
+          "oklch(20% 0.08 132)",
+          "oklch(32% 0.11 132)",
+          "oklch(44% 0.14 132)",
+          "oklch(56% 0.16 132)",
+          "oklch(68% 0.17 132)",
+          "oklch(77% 0.16 132)",
+          "oklch(86% 0.10 132)",
+          "oklch(94% 0.04 132)"
+        ]
+      },
+      "guide-coral": {
+        "role": "secondary",
+        "displayName": "Guide Coral",
+        "canonical": "#ff8473",
+        "tonalRamp": [
+          "oklch(22% 0.09 28)",
+          "oklch(34% 0.12 28)",
+          "oklch(46% 0.15 28)",
+          "oklch(58% 0.16 28)",
+          "oklch(70% 0.16 28)",
+          "oklch(74% 0.16 28)",
+          "oklch(86% 0.09 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "sun-yellow": {
+        "role": "secondary",
+        "displayName": "Sun Yellow",
+        "canonical": "#f6cc46",
+        "tonalRamp": [
+          "oklch(24% 0.06 88)",
+          "oklch(36% 0.09 88)",
+          "oklch(48% 0.11 88)",
+          "oklch(62% 0.13 88)",
+          "oklch(74% 0.15 88)",
+          "oklch(85% 0.15 88)",
+          "oklch(91% 0.09 88)",
+          "oklch(96% 0.04 88)"
+        ]
+      },
+      "sky-pond": {
+        "role": "secondary",
+        "displayName": "Sky Pond",
+        "canonical": "#58ace6",
+        "tonalRamp": [
+          "oklch(22% 0.07 240)",
+          "oklch(34% 0.10 240)",
+          "oklch(46% 0.12 240)",
+          "oklch(58% 0.13 240)",
+          "oklch(71% 0.13 240)",
+          "oklch(80% 0.10 240)",
+          "oklch(88% 0.06 240)",
+          "oklch(95% 0.02 240)"
+        ]
+      },
+      "soft-lilac": {
+        "role": "secondary",
+        "displayName": "Soft Lilac",
+        "canonical": "#e6b8fa",
+        "tonalRamp": [
+          "oklch(22% 0.07 312)",
+          "oklch(34% 0.10 312)",
+          "oklch(46% 0.12 312)",
+          "oklch(58% 0.13 312)",
+          "oklch(70% 0.13 312)",
+          "oklch(82% 0.12 312)",
+          "oklch(90% 0.07 312)",
+          "oklch(96% 0.03 312)"
+        ]
+      },
+      "fresh-moss": {
+        "role": "tertiary",
+        "displayName": "Fresh Moss",
+        "canonical": "#2a7221",
+        "tonalRamp": [
+          "oklch(20% 0.08 138)",
+          "oklch(32% 0.11 138)",
+          "oklch(44% 0.13 138)",
+          "oklch(52% 0.14 138)",
+          "oklch(64% 0.13 138)",
+          "oklch(76% 0.10 138)",
+          "oklch(87% 0.06 138)",
+          "oklch(95% 0.02 138)"
+        ]
+      },
+      "alert-brick": {
+        "role": "tertiary",
+        "displayName": "Alert Brick",
+        "canonical": "#c63628",
+        "tonalRamp": [
+          "oklch(22% 0.09 28)",
+          "oklch(34% 0.13 28)",
+          "oklch(46% 0.17 28)",
+          "oklch(54% 0.18 28)",
+          "oklch(64% 0.16 28)",
+          "oklch(76% 0.12 28)",
+          "oklch(87% 0.07 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "warm-cream": {
+        "role": "neutral",
+        "displayName": "Warm Cream",
+        "canonical": "#f5f1e4",
+        "tonalRamp": [
+          "oklch(20% 0.012 95)",
+          "oklch(32% 0.014 95)",
+          "oklch(46% 0.016 95)",
+          "oklch(60% 0.018 95)",
+          "oklch(74% 0.020 95)",
+          "oklch(86% 0.020 95)",
+          "oklch(95% 0.018 95)",
+          "oklch(98% 0.008 95)"
+        ]
+      },
+      "ivory-rail": {
+        "role": "neutral",
+        "displayName": "Ivory Rail",
+        "canonical": "#faf7ee",
+        "tonalRamp": [
+          "oklch(20% 0.010 95)",
+          "oklch(32% 0.012 95)",
+          "oklch(46% 0.014 95)",
+          "oklch(60% 0.016 95)",
+          "oklch(74% 0.016 95)",
+          "oklch(86% 0.016 95)",
+          "oklch(96% 0.014 95)",
+          "oklch(99% 0.006 95)"
+        ]
+      },
+      "crisp-parchment": {
+        "role": "neutral",
+        "displayName": "Crisp Parchment",
+        "canonical": "#fcfbf7",
+        "tonalRamp": [
+          "oklch(20% 0.006 95)",
+          "oklch(32% 0.007 95)",
+          "oklch(46% 0.008 95)",
+          "oklch(60% 0.009 95)",
+          "oklch(74% 0.009 95)",
+          "oklch(88% 0.008 95)",
+          "oklch(97% 0.007 95)",
+          "oklch(99% 0.004 95)"
+        ]
+      },
+      "sand-hover": {
+        "role": "neutral",
+        "displayName": "Sand Hover",
+        "canonical": "#ede7d6",
+        "tonalRamp": [
+          "oklch(20% 0.015 92)",
+          "oklch(32% 0.018 92)",
+          "oklch(46% 0.020 92)",
+          "oklch(60% 0.022 92)",
+          "oklch(74% 0.024 92)",
+          "oklch(84% 0.024 92)",
+          "oklch(92% 0.022 92)",
+          "oklch(96% 0.012 92)"
+        ]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Ink Charcoal",
+        "canonical": "#1d201b",
+        "tonalRamp": [
+          "oklch(16% 0.010 120)",
+          "oklch(24% 0.010 120)",
+          "oklch(36% 0.010 120)",
+          "oklch(48% 0.010 120)",
+          "oklch(62% 0.009 120)",
+          "oklch(76% 0.008 120)",
+          "oklch(88% 0.006 120)",
+          "oklch(96% 0.004 120)"
+        ]
+      },
+      "ink-olive": {
+        "role": "neutral",
+        "displayName": "Ink Olive",
+        "canonical": "#2c2e2a",
+        "tonalRamp": [
+          "oklch(18% 0.009 118)",
+          "oklch(28% 0.009 118)",
+          "oklch(38% 0.009 118)",
+          "oklch(50% 0.009 118)",
+          "oklch(64% 0.008 118)",
+          "oklch(78% 0.007 118)",
+          "oklch(89% 0.005 118)",
+          "oklch(96% 0.003 118)"
+        ]
+      },
+      "muted-olive": {
+        "role": "neutral",
+        "displayName": "Muted Olive",
+        "canonical": "#5a5d55",
+        "tonalRamp": [
+          "oklch(20% 0.012 115)",
+          "oklch(32% 0.012 115)",
+          "oklch(47% 0.012 115)",
+          "oklch(58% 0.012 115)",
+          "oklch(70% 0.010 115)",
+          "oklch(82% 0.008 115)",
+          "oklch(90% 0.006 115)",
+          "oklch(96% 0.003 115)"
+        ]
+      },
+      "subtle-olive": {
+        "role": "neutral",
+        "displayName": "Subtle Olive",
+        "canonical": "#6f7269",
+        "tonalRamp": [
+          "oklch(20% 0.012 115)",
+          "oklch(34% 0.012 115)",
+          "oklch(46% 0.012 115)",
+          "oklch(55% 0.012 115)",
+          "oklch(68% 0.010 115)",
+          "oklch(80% 0.008 115)",
+          "oklch(90% 0.006 115)",
+          "oklch(96% 0.003 115)"
+        ]
+      },
+      "rule-hairline": {
+        "role": "neutral",
+        "displayName": "Rule Hairline",
+        "canonical": "rgba(44, 46, 42, 0.14)",
+        "tonalRamp": [
+          "oklch(20% 0.008 118 / 0.30)",
+          "oklch(28% 0.008 118 / 0.24)",
+          "oklch(30% 0.008 118 / 0.18)",
+          "oklch(30% 0.008 118 / 0.14)",
+          "oklch(45% 0.008 118 / 0.12)",
+          "oklch(65% 0.006 118 / 0.10)",
+          "oklch(82% 0.005 118 / 0.08)",
+          "oklch(94% 0.003 118 / 0.06)"
+        ]
+      },
+      "rule-row": {
+        "role": "neutral",
+        "displayName": "Rule Row",
+        "canonical": "rgba(44, 46, 42, 0.08)",
+        "tonalRamp": [
+          "oklch(20% 0.008 118 / 0.18)",
+          "oklch(28% 0.008 118 / 0.14)",
+          "oklch(30% 0.008 118 / 0.11)",
+          "oklch(30% 0.008 118 / 0.08)",
+          "oklch(45% 0.008 118 / 0.07)",
+          "oklch(65% 0.006 118 / 0.06)",
+          "oklch(82% 0.005 118 / 0.05)",
+          "oklch(94% 0.003 118 / 0.04)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Main ledger page heading and left-rail LokerBang wordmark."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Job card titles in grid view and empty-state titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Table job titles, capsule CTA buttons, parameter accordion trigger, and active rail status items."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Root document text, table body rows, and explanatory messages."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status pills, filter capsules, parameter chips, portal badges, table column headers, and pagination indicators."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-ambient",
+        "value": "0 2px 10px rgba(44, 46, 42, 0.04)",
+        "purpose": "Subtle paper grounding beneath the main ledger card, job cards, and standalone grid pagination bar."
+      },
+      {
+        "name": "rail-soft",
+        "value": "0 6px 20px rgba(44, 46, 42, 0.07)",
+        "purpose": "Ambient elevation for the borderless left guide rail and hover state of the primary CTA capsule."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Standard easing for hover colors, borders, and collapsible parameter accordion transitions."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Tactile spring easing for button press and primary arrow-chip translation."
+      },
+      {
+        "name": "dur-micro",
+        "value": "150ms",
+        "purpose": "Color, border, and press feedback on capsules, rows, and chips."
+      },
+      {
+        "name": "dur-short",
+        "value": "240ms",
+        "purpose": "Accordion expand/collapse and primary CTA arrow-chip nudge."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "64rem"
+      },
+      {
+        "name": "sm",
+        "value": "40rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Capsule Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Borderless Meadow Land pill CTA with centered label and trailing dark circular arrow chip for triggering parallel scraping.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span class=\"ds-btn-primary__label\">Tarik Lowongan</span><span class=\"ds-btn-primary__chip\" aria-hidden=\"true\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span></button>",
+      "css": ".ds-btn-primary { width: 100%; min-height: 44px; padding: 5px 6px 5px 18px; border-radius: var(--radius-pill, 9999px); border: 0; background: var(--color-land, #8ed462); color: var(--color-ink, #1d201b); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 600; line-height: 1.2; cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary__label { flex: 1; text-align: center; } .ds-btn-primary__chip { width: 32px; height: 32px; border-radius: 9999px; background: var(--color-ink, #1d201b); color: var(--color-paper-3, #fcfbf7); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: var(--color-land-hover, #7ec950); box-shadow: var(--shadow-soft, 0 6px 20px rgba(44, 46, 42, 0.07)); } .ds-btn-primary:hover .ds-btn-primary__chip { transform: translateX(2px); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Capsule Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Crisp-parchment outlined pill button used for secondary rail sync and empty-state reset actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\"/><path d=\"M16 16h5v5\"/></svg><span>Sinkronkan Sheets</span></button>",
+      "css": ".ds-btn-secondary { width: 100%; min-height: 44px; padding: 8px 16px; border-radius: var(--radius-pill, 9999px); border: 1.5px solid var(--color-rule-strong, #2c2e2a); background: var(--color-paper-3, #fcfbf7); color: var(--color-ink, #1d201b); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-sm, 0.875rem); font-weight: 500; line-height: 1.2; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-secondary:hover { background: var(--color-paper-muted, #ede7d6); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Capsule Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Full-pill search field with leading vector magnifier icon for live keyword filtering across titles, companies, and cities.",
+      "html": "<div class=\"ds-search\"><svg class=\"ds-search__icon\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" class=\"ds-search__input\" placeholder=\"Cari posisi atau perusahaan…\" aria-label=\"Cari posisi atau perusahaan\" /></div>",
+      "css": ".ds-search { position: relative; width: 100%; min-width: 180px; } .ds-search__icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--color-muted, #5a5d55); pointer-events: none; } .ds-search__input { width: 100%; min-height: 38px; padding: 6px 14px 6px 36px; border-radius: var(--radius-pill, 9999px); border: 1.5px solid var(--color-rule-strong, #2c2e2a); background: var(--color-paper-3, #fcfbf7); color: var(--color-ink, #1d201b); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-sm, 0.875rem); transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-search__input::placeholder { color: var(--color-muted-2, #6f7269); } .ds-search__input:hover { background: var(--color-paper-2, #faf7ee); } .ds-search__input:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Select Capsule",
+      "kind": "input",
+      "refersTo": "select-capsule",
+      "description": "Compact crisp-bordered pill dropdown used in the single-line ledger filter toolbar.",
+      "html": "<select class=\"ds-select-capsule\" aria-label=\"Kategori role\"><option>Semua Role</option><option>System Analyst</option><option>IoT Engineer</option></select>",
+      "css": ".ds-select-capsule { min-height: 38px; padding: 6px 26px 6px 12px; border-radius: var(--radius-pill, 9999px); border: 1.5px solid var(--color-rule-strong, #2c2e2a); background-color: var(--color-paper-3, #fcfbf7); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%231D201B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 9px center; appearance: none; color: var(--color-ink, #1d201b); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-xs, 0.75rem); font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-select-capsule:hover { background-color: var(--color-paper-muted, #ede7d6); } .ds-select-capsule:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Stage Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Color-coded Guide Map capsule select mapping New, Saved, Applied, Interview, and Rejected stages.",
+      "html": "<div class=\"ds-status-row\"><select class=\"ds-status-pill ds-status-pill--coral\" aria-label=\"Status New\"><option selected>New</option><option>Saved</option><option>Applied</option><option>Interview</option><option>Rejected</option></select><select class=\"ds-status-pill ds-status-pill--sun\" aria-label=\"Status Saved\"><option selected>Saved</option></select><select class=\"ds-status-pill ds-status-pill--pond\" aria-label=\"Status Applied\"><option selected>Applied</option></select><select class=\"ds-status-pill ds-status-pill--land\" aria-label=\"Status Interview\"><option selected>Interview</option></select></div>",
+      "css": ".ds-status-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-status-pill { min-width: 112px; min-height: 32px; padding: 4px 26px 4px 12px; border-radius: var(--radius-pill, 9999px); border: 1px solid var(--color-rule-strong, #2c2e2a); background-color: var(--color-paper-2, #faf7ee); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231D201B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 9px center; appearance: none; color: var(--color-ink, #1d201b); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-xs, 0.75rem); font-weight: 600; cursor: pointer; transition: filter 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-status-pill--coral { background-color: var(--color-coral, #ff8473); } .ds-status-pill--sun { background-color: var(--color-sun, #f6cc46); } .ds-status-pill--pond { background-color: var(--color-pond, #58ace6); } .ds-status-pill--land { background-color: var(--color-land, #8ed462); } .ds-status-pill:hover { filter: brightness(0.96); } .ds-status-pill:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "View Segmented Toggle",
+      "kind": "nav",
+      "refersTo": "view-segmented-active",
+      "description": "Two-option pill track switching the main ledger between Table and Card grid modes.",
+      "html": "<div class=\"ds-view-segmented\" role=\"group\" aria-label=\"Mode tampilan daftar\"><button type=\"button\" aria-pressed=\"true\" class=\"ds-view-segmented__btn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18\"/></svg><span>Tabel</span></button><button type=\"button\" aria-pressed=\"false\" class=\"ds-view-segmented__btn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></svg><span>Kartu</span></button></div>",
+      "css": ".ds-view-segmented { display: inline-flex; align-items: center; padding: 2px; border-radius: var(--radius-pill, 9999px); border: 1.5px solid var(--color-rule-strong, #2c2e2a); background: var(--color-paper-3, #fcfbf7); gap: 2px; } .ds-view-segmented__btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 11px; border: 0; border-radius: var(--radius-pill, 9999px); background: transparent; color: var(--color-muted, #5a5d55); font-family: var(--font-body, 'Onest', sans-serif); font-size: var(--text-xs, 0.75rem); font-weight: 600; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-view-segmented__btn[aria-pressed=\"true\"] { background: var(--color-ink, #1d201b); color: var(--color-paper-3, #fcfbf7); } .ds-view-segmented__btn:hover:not([aria-pressed=\"true\"]) { background: var(--color-paper-muted, #ede7d6); color: var(--color-ink, #1d201b); } .ds-view-segmented__btn:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Flat Job Card",
+      "kind": "card",
+      "refersTo": "card-job",
+      "description": "14px crisp-bordered job card sitting directly on the warm cream canvas in Kartu view mode.",
+      "html": "<article class=\"ds-job-card\"><div class=\"ds-job-card__head\"><span class=\"ds-job-card__index\">#1</span><span class=\"ds-portal-pill\">LinkedIn</span></div><div><h2 class=\"ds-job-card__title\">IoT Embedded Engineer</h2><p class=\"ds-job-card__company\">PT Nusantara Sensorik · Bandung</p></div><div class=\"ds-job-card__foot\"><span class=\"ds-job-card__date\">2026-12-06 · Hari ini</span><a href=\"#\" class=\"ds-ledger-link\"><span>Buka</span><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></a></div></article>",
+      "css": ".ds-job-card { background: var(--color-paper-3, #fcfbf7); border: 1.5px solid var(--color-rule-strong, #2c2e2a); border-radius: var(--radius-card, 14px); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-card, 0 2px 10px rgba(44, 46, 42, 0.04)); transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-job-card:hover { background: var(--color-paper-2, #faf7ee); } .ds-job-card__head, .ds-job-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-job-card__foot { padding-top: 12px; border-top: 1px solid rgba(44, 46, 42, 0.14); } .ds-job-card__index { font-size: 0.75rem; font-weight: 600; color: var(--color-muted, #5a5d55); font-variant-numeric: tabular-nums; } .ds-portal-pill { padding: 2px 8px; border-radius: 9999px; border: 1px solid rgba(44, 46, 42, 0.14); background: var(--color-paper-2, #faf7ee); color: var(--color-ink, #1d201b); font-size: 0.75rem; font-weight: 600; } .ds-job-card__title { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; color: var(--color-ink, #1d201b); } .ds-job-card__company { margin: 4px 0 0; font-size: 0.875rem; color: var(--color-muted, #5a5d55); } .ds-job-card__date { font-size: 0.75rem; font-weight: 500; color: var(--color-success, #2a7221); font-variant-numeric: tabular-nums; } .ds-ledger-link { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 10px; border-radius: 9999px; border: 1px solid transparent; color: var(--color-ink, #1d201b); font-size: 0.75rem; font-weight: 600; text-decoration: none; } .ds-ledger-link:hover { background: var(--color-paper-muted, #ede7d6); border-color: var(--color-rule-strong, #2c2e2a); } .ds-ledger-link:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rail Status Filter Row",
+      "kind": "nav",
+      "refersTo": "rail-stat-item",
+      "description": "Interactive left-rail status filter row displaying a 9px Guide Map color dot and tabular count.",
+      "html": "<div class=\"ds-rail-list\"><button type=\"button\" aria-pressed=\"true\" class=\"ds-rail-stat ds-is-selected\"><span class=\"ds-rail-stat__left\"><span class=\"ds-dot ds-dot--coral\"></span><span>New</span></span><span class=\"ds-rail-stat__count\">14</span></button><button type=\"button\" aria-pressed=\"false\" class=\"ds-rail-stat\"><span class=\"ds-rail-stat__left\"><span class=\"ds-dot ds-dot--sun\"></span><span>Saved</span></span><span class=\"ds-rail-stat__count\">6</span></button></div>",
+      "css": ".ds-rail-list { display: flex; flex-direction: column; gap: 4px; max-width: 268px; } .ds-rail-stat { width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-card, 14px); background: transparent; color: var(--color-ink-2, #2c2e2a); font-family: var(--font-body, 'Onest', sans-serif); font-size: 0.875rem; font-weight: 500; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-rail-stat:hover { background: var(--color-paper-muted, #ede7d6); } .ds-rail-stat.ds-is-selected { background: var(--color-paper-3, #fcfbf7); border-color: var(--color-rule-strong, #2c2e2a); color: var(--color-ink, #1d201b); font-weight: 600; } .ds-rail-stat:focus-visible { outline: 2px solid var(--color-focus, #1d201b); outline-offset: 2px; } .ds-rail-stat__left { display: inline-flex; align-items: center; gap: 8px; } .ds-dot { width: 9px; height: 9px; border-radius: 9999px; display: inline-block; } .ds-dot--coral { background: var(--color-coral, #ff8473); } .ds-dot--sun { background: var(--color-sun, #f6cc46); } .ds-rail-stat__count { font-weight: 600; color: var(--color-ink, #1d201b); font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Guide Map Desk",
+    "overview": "LokerBang is a warm, daylight stationery workspace built for daily job-hunting focus without visual fatigue. Inspired by fold-out park guide maps and tactile index ledgers, the interface replaces cold dark telemetry boxes and rigid 0px edges with flat warm-cream paper surfaces, rounded capsule controls, and crisp charcoal-olive linework.\n\nThe spatial model separates persistent controls from high-frequency scanning: a sticky 300px ivory rail on the left houses scraper actions, collapsible parameters, and status counts under a single organic meadow-green corner lobe, while the wide right column leads immediately with the active job ledger, one-line capsule filters, and 10/25/50 pagination. Color is flat and functional—five distinct Guide Map hues encode application stages and parameter groups at a glance while keeping high-contrast ink legibility across every pill.",
+    "keyCharacteristics": [
+      "Warm daylight stationery ground paired with tiered ivory and crisp-parchment surfaces rather than dark-mode or glossy glass layers.",
+      "Flat, saturated Guide Map capsule hues anchored by charcoal-olive ink and crisp 1.5px outlines.",
+      "Two-zone asymmetric workspace where the active job ledger occupies the dominant canvas and scraper controls stay tucked in a collapsible left rail.",
+      "Single geometric sans-serif family (`Onest`) with tabular numerals (`tabular-nums`) for effortless vertical scanning of dates, counts, and row numbers.",
+      "Concentric rounded geometry: 20px outer surfaces, 14px internal cards, and full-pill capsules for every interactive filter, status stage, and action button."
+    ],
+    "rules": [
+      {
+        "name": "The Ink-On-Map-Hue Rule",
+        "body": "Every Guide Map capsule hue (`#8ed462`, `#ff8473`, `#f6cc46`, `#58ace6`, `#e6b8fa`) always carries `#1d201b` dark ink text—never white text—preserving >= 6.8:1 contrast across all status pills and parameter chips.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Hue Mapping Rule",
+        "body": "Each of the five Guide Map hues maps to a fixed application stage and parameter group (`New` = Coral, `Saved` = Sun, `Applied` = Pond, `Interview` = Land, `Rejected` = Lilac; Roles = Lilac, Locations = Sun, Portals = Pond); never swap or invent ad-hoc pill colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Every numeric counter, row index, date stamp, elapsed timer, and pagination range carries `.num` (`font-variant-numeric: tabular-nums`) so numbers align cleanly down table columns and never jitter during live scraping.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Family Rhythm Rule",
+        "body": "Use weight (`500`, `600`, `700`) and subtle size steps (`12px` -> `14px` -> `18px` -> `26px`) within `Onest` for hierarchy—never introduce uppercase kickers, wide-tracked eyebrows, or monospace overrides inside the ledger.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ledger-First Viewport Rule",
+        "body": "The job ledger and filter toolbar start directly at the top of the right main column without hero banners or stat-card rows above them; scraper parameters remain collapsed by default until toggled or actively scraping.",
+        "section": "layout"
+      },
+      {
+        "name": "The Zero-Nested-Cards Rule",
+        "body": "In card view (`.cards-grid`), individual `.job-card` items sit directly on the `#f5f1e4` Warm Cream ground—never wrapped inside an outer `.ledger-card` shell.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Micro-Motion Discipline Rule",
+        "body": "Transitions remain snappy (`150ms` `cubic-bezier(0.16, 1, 0.3, 1)` for color/background; `240ms` for accordion collapse and arrow nudges), and `@media (prefers-reduced-motion: reduce)` collapses all animations and transitions to `0.01ms`.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Three-Tier Radius Rule",
+        "body": "Only three radii exist across the UI: `20px` for major workspace containers, `14px` for nested panels and item cards, and `9999px` for interactive pills and badges.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep `#1d201b` dark ink text on every colored Guide Map capsule (`#8ed462`, `#ff8473`, `#f6cc46`, `#58ace6`, `#e6b8fa`) to preserve high daytime contrast.",
+      "Do anchor primary ledger containers, job cards, and interactive capsules with `1.5px solid #2c2e2a` borders and stick strictly to the three-tier radius scale (`20px`, `14px`, `9999px`).",
+      "Do apply `.num` (`font-variant-numeric: tabular-nums`) to every count, date, timer, and pagination indicator.",
+      "Do keep `Parameter Scraper` collapsed by default in the left rail so the active job ledger dominates the first viewport."
+    ],
+    "donts": [
+      "Don't introduce dark-mode surfaces, hard offset neobrutalist shadows, glassmorphism blurs, or sharp `0px` corners.",
+      "Don't wrap `.cards-grid` items inside an outer `.ledger-card` container; job cards sit directly on the `#f5f1e4` Warm Cream ground.",
+      "Don't add uppercase tracked eyebrow kickers or swap out `Onest` for decorative/monospace display fonts inside the ledger.",
+      "Don't invent new status or parameter hues outside the five established Guide Map colors."
+    ]
+  }
+}

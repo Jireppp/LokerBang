@@ -30,6 +30,9 @@ dist-ssr/
 .agents/
 .hallmark/
 .opencode/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
 skills-lock.json
 
 # OS files
