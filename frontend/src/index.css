@@ -59,6 +59,9 @@
 }
 
 .rail-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 700;
@@ -66,6 +69,26 @@
   color: var(--color-ink);
   text-decoration: none;
   line-height: 1;
+}
+
+.rail-wordmark__end {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-land);
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  transition: transform var(--dur-micro) var(--ease-spring);
+}
+
+@media (hover: hover) {
+  .rail-wordmark:hover .rail-wordmark__end {
+    transform: translateY(-1px);
+  }
 }
 
 .rail-sync {
@@ -325,10 +348,75 @@
 }
 
 .param-group__legend {
+  display: block;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-muted);
   margin-bottom: 6px;
+}
+
+.param-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.param-input-row--spaced {
+  margin-top: 8px;
+}
+
+.param-input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+}
+
+.param-input::placeholder {
+  color: var(--color-muted-2);
+}
+
+.param-add-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  background: var(--color-land);
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .param-add-btn:hover:not(:disabled) {
+    background: var(--color-land-hover);
+  }
+}
+
+.param-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.param-pills--custom {
+  margin-top: 6px;
+}
+
+.param-chip.is-active-land {
+  background: var(--color-land);
+  border-color: var(--color-rule-strong);
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .param-pills {
@@ -1240,6 +1328,15 @@
   .param-chip {
     min-height: 40px;
     padding: 6px 12px;
+  }
+
+  .param-input,
+  .param-add-btn {
+    min-height: 40px;
+  }
+
+  .param-add-btn {
+    min-width: 40px;
   }
 
   .search-capsule {

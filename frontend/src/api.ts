@@ -32,7 +32,10 @@ export async function fetchScrapeStatus(): Promise<ScrapeStatus> {
   return res.json();
 }
 
-export async function updateJobStatus(url: string, status: string): Promise<{ status: string; job: Job }> {
+export async function updateJobStatus(
+  url: string,
+  status: string
+): Promise<{ status: string; job: Job; synced_to_sheets?: boolean; sheet_action?: string }> {
   const res = await fetch(`${API_BASE}/api/jobs/status`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

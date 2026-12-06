@@ -12,7 +12,7 @@ Pencari kerja pribadi (di bidang IT / hardware-IoT / product & technical documen
 
 ## Product Purpose
 
-LokerBang mengumpulkan lowongan kerja relevan dari 7 portal kerja Indonesia secara paralel (LinkedIn, Jobstreet, Glints, Kalibrr, Dealls, Tech in Asia, Indeed), melakukan deduplikasi URL otomatis, dan menyinkronkan data dua arah dengan Google Sheets (`Job_Tracker`) serta cache lokal (`backend/jobs_cache.json`) agar pengguna dapat memindai peluang baru dan memperbarui status lamaran (`New`, `Saved`, `Applied`, `Interview`, `Rejected`) dalam satu ruang kerja harian yang cepat dan tidak melelahkan.
+Loker(end) mengumpulkan lowongan kerja dari 7 portal kerja Indonesia secara paralel (LinkedIn, Jobstreet, Glints, Kalibrr, Dealls, Tech in Asia, Indeed) berdasarkan kata kunci dinamis maupun preset role, melakukan deduplikasi URL otomatis, menyimpannya di cache lokal (`backend/jobs_cache.json`), dan menyinkronkan hanya lowongan berstatus non-`New` (`Saved`, `Applied`, `Interview`, `Rejected`) ke Google Sheets (`Job_Tracker`) agar lembar kerja tetap bersih dan terkurasi.
 
 ## Positioning
 
@@ -38,7 +38,7 @@ Satu ruang kerja pelacakan lamaran pribadi dengan penarikan paralel 7 portal Ind
 
 ## Brand Commitments
 
-- Nama produk: **LokerBang** (dipertahankan).
+- Nama produk: **Loker(end)** (dengan wordmark kapsul khas `Loker` + `(end)`).
 - Tidak ada komitmen visual lama yang mengikat; gaya "Rim" lama yang terlalu kaku dan penuh sudut tajam (`border-radius: 0`) diganti dengan dunia visual baru yang lebih luwes, nyaman dipakai harian, dan berfokus pada daftar lowongan.
 
 ## Evidence on Hand

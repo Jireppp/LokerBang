@@ -137,6 +137,83 @@ ROLES: dict[str, RoleConfig] = {
 }
 
 
+_GENERIC_ROLE_TOKENS = frozenset(
+    {
+        "engineer",
+        "developer",
+        "dev",
+        "programmer",
+        "specialist",
+        "staff",
+        "officer",
+        "associate",
+        "intern",
+        "internship",
+        "junior",
+        "senior",
+        "lead",
+        "manager",
+        "head",
+        "consultant",
+        "architect",
+        "administrator",
+        "admin",
+    }
+)
+_STOP_ROLE_TOKENS = frozenset({"and", "or", "di", "in", "of", "the", "for", "at", "dan"})
+
+
+def build_dynamic_role_config(query: str, entry_only: bool = False) -> RoleConfig:
+    """Create a RoleConfig from a free-text user job query."""
+    clean = query.strip()
+    if not clean:
+        raise ValueError("Kata kunci pencarian tidak boleh kosong.")
+
+    # Handle slash alternatives like "UI/UX Designer" -> ("ui|ux", "designer")
+    raw_parts = [p for p in re.split(r"\s+", clean) if p]
+    clause_tokens: list[str] = []
+    for part in raw_parts:
+        sub_tokens = [
+            t.lower()
+            for t in re.findall(r"[a-zA-Z0-9+#]+", part)
+            if t.lower() not in _STOP_ROLE_TOKENS
+        ]
+        if not sub_tokens:
+            continue
+        clause_tokens.append("|".join(sub_tokens) if "/" in part and len(sub_tokens) > 1 else " ".join(sub_tokens))
+
+    # Flatten single-word items while preserving slash groups
+    expanded: list[str] = []
+    for item in clause_tokens:
+        if "|" in item:
+            expanded.append(item)
+        else:
+            expanded.extend(item.split())
+
+    core = [tok for tok in expanded if tok not in _GENERIC_ROLE_TOKENS]
+    match_tokens = core or expanded
+
+    patterns: list[re.Pattern[str]] = [re.compile(re.escape(clean), re.IGNORECASE)]
+    if match_tokens:
+        lookaheads: list[str] = []
+        for tok in match_tokens:
+            if "|" in tok:
+                alts = "|".join(re.escape(a) for a in tok.split("|"))
+                lookaheads.append(rf"(?=.*\b(?:{alts})\b)")
+            elif any(ch in tok for ch in "+#"):
+                lookaheads.append(rf"(?=.*{re.escape(tok)})")
+            else:
+                lookaheads.append(rf"(?=.*\b{re.escape(tok)}\b)")
+        patterns.append(re.compile("".join(lookaheads), re.IGNORECASE))
+
+    return RoleConfig(
+        name=clean,
+        queries=[clean],
+        entry_only=entry_only,
+        title_patterns=patterns,
+    )
+
+
 def match_title(title: str | None, role: RoleConfig) -> bool:
     if not title:
         return False
@@ -253,6 +330,43 @@ def match_location(loc: str | None) -> bool:
     if _EXCLUDED_LOCATION_RE.search(loc):
         return False
     return bool(_ALLOWED_LOCATION_RE.search(loc))
+
+
+_ALL_LOC_TOKENS = frozenset({"semua", "all", "indonesia", "seluruh indonesia"})
+_JAKARTA_METRO_RE = re.compile(
+    r"\b(jakarta|tangerang|tangerang\s+selatan|tangsel|bsd|serpong|bekasi|cikarang|depok|bogor|jabodetabek)\b",
+    re.IGNORECASE,
+)
+_REMOTE_RE = re.compile(r"\b(remote|wfh|work\s*from\s*home)\b", re.IGNORECASE)
+
+
+def match_location_for_targets(loc: str | None, targets: list[str] | None) -> bool:
+    """Match a posting location against user-requested target cities/scopes."""
+    if targets is None:
+        return match_location(loc)
+    cleaned = [t.strip() for t in targets if t and t.strip()]
+    if not cleaned:
+        return match_location(loc)
+    if any(t.lower() in _ALL_LOC_TOKENS for t in cleaned):
+        return bool(loc and loc.strip())
+    if not loc or not loc.strip():
+        return False
+
+    for target in cleaned:
+        low = target.lower()
+        if low in ("jakarta", "jakarta raya", "jabodetabek"):
+            if _JAKARTA_METRO_RE.search(loc):
+                return True
+        elif low == "bandung":
+            if not _EXCLUDED_LOCATION_RE.search(loc) and re.search(r"\bbandung\b", loc, re.IGNORECASE):
+                return True
+        elif low == "remote":
+            if _REMOTE_RE.search(loc):
+                return True
+        else:
+            if re.search(rf"\b{re.escape(target)}\b", loc, re.IGNORECASE) or low in loc.lower():
+                return True
+    return False
 
 
 _YEARS_RANGE_RE = re.compile(
@@ -477,7 +591,7 @@ class BaseScraper(ABC):
                         continue
                     if not match_title(item.title, role):
                         continue
-                    if not match_location(item.location):
+                    if not match_location_for_targets(item.location, locations):
                         continue
                     if item.date_posted is not None:
                         if not is_within_days(item.date_posted, self.now, self.days):
@@ -508,10 +622,13 @@ class LinkedInScraper(BaseScraper):
     _LOC_MAP = {
         "bandung": "Bandung, West Java, Indonesia",
         "jakarta": "Jakarta, Indonesia",
+        "semua": "Indonesia",
+        "all": "Indonesia",
+        "indonesia": "Indonesia",
     }
 
     def target_locations(self, locations: list[str]) -> list[str]:
-        return [self._LOC_MAP.get(loc.lower(), loc) for loc in locations]
+        return [self._LOC_MAP.get(loc.lower(), f"{loc}, Indonesia" if "," not in loc else loc) for loc in locations]
 
     def parse_cards(self, html: str, entry_only: bool = False) -> list[JobPosting]:
         if not html or not html.strip():
@@ -593,7 +710,9 @@ class JobstreetScraper(BaseScraper):
         mapped: list[str] = []
         for loc in locations:
             low = loc.lower()
-            if low == "bandung":
+            if low in _ALL_LOC_TOKENS:
+                mapped.append("Indonesia")
+            elif low == "bandung":
                 mapped.append("Bandung")
             elif low == "jakarta":
                 mapped.extend(["Jakarta Raya", "Bekasi", "Tangerang", "Depok", "Bogor"])
@@ -784,6 +903,9 @@ class GlintsScraper(BaseScraper):
                 )
             )
         return postings
+
+    def target_locations(self, locations: list[str]) -> list[str]:
+        return ["" if loc.lower() in _ALL_LOC_TOKENS else loc for loc in locations]
 
     def _search_via_api(self, query: str, location: str) -> list[JobPosting]:
         payload = {
@@ -1221,6 +1343,9 @@ class IndeedScraper(BaseScraper):
         self._browser: Any = None
         self._context: Any = None
 
+    def target_locations(self, locations: list[str]) -> list[str]:
+        return ["" if loc.lower() in _ALL_LOC_TOKENS else loc for loc in locations]
+
     def parse_mosaic_cards(self, cards: list[dict[str, Any]]) -> list[JobPosting]:
         postings: list[JobPosting] = []
         for card in cards or []:
@@ -1534,6 +1659,57 @@ class SheetsSync:
 
         self.worksheet.append_rows(new_rows, value_input_option="RAW")
         return len(new_rows)
+
+    def upsert_job_row(self, job: dict[str, str]) -> str:
+        """Sync a single job to Google Sheets only when its status is non-'New'."""
+        norm_target = normalize_url(str(job.get("url") or ""))
+        if not norm_target:
+            return "skipped"
+
+        new_status = str(job.get("status") or "New").strip() or "New"
+        rows = self.worksheet.get_all_values()
+        header = [c.strip() for c in rows[0]] if rows else list(HEADER)
+        url_idx = header.index("Job_URL") if "Job_URL" in header else 8
+        status_idx = header.index("Status") if "Status" in header else 9
+
+        existing_row_num: int | None = None
+        for row_num, r in enumerate(rows[1:], start=2):
+            if len(r) > url_idx and normalize_url(r[url_idx]) == norm_target:
+                existing_row_num = row_num
+                break
+
+        if new_status == "New":
+            if existing_row_num is not None:
+                self.worksheet.delete_rows(existing_row_num)
+                return "deleted"
+            return "skipped"
+
+        if existing_row_num is not None:
+            self.worksheet.update_cell(existing_row_num, status_idx + 1, new_status)
+            return "updated"
+
+        row_values = [
+            str(job.get("timestamp_scraped") or "").strip() or datetime.now(WIB).strftime("%Y-%m-%d %H:%M:%S"),
+            str(job.get("role_category") or "").strip() or infer_role_category(str(job.get("title") or "")),
+            str(job.get("title") or "").strip(),
+            str(job.get("company") or "").strip(),
+            str(job.get("location") or "").strip(),
+            str(job.get("platform") or "").strip(),
+            str(job.get("date_posted") or "").strip(),
+            str(job.get("experience_level") or "Not specified").strip() or "Not specified",
+            norm_target,
+            new_status,
+        ]
+        self.worksheet.append_row(row_values, value_input_option="RAW")
+        return "inserted"
+
+    def clear_data_rows(self) -> int:
+        """Delete all data rows while preserving the 10-column HEADER row."""
+        rows = self.worksheet.get_all_values()
+        deleted = max(0, len(rows) - 1)
+        self.worksheet.clear()
+        self.worksheet.update([list(HEADER)], value_input_option="RAW")
+        return deleted
 
 
 def setup_logging(verbose: bool = False) -> None:

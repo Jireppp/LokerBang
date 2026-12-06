@@ -34,9 +34,11 @@ export interface JobsResponse {
 
 export interface ScrapePayload {
   roles: string[];
+  custom_queries?: string[];
   locations: string[];
   portals: string[];
   days?: number;
+  entry_only?: boolean;
   async_mode?: boolean;
 }
 

@@ -1,5 +1,5 @@
 ---
-name: LokerBang
+name: Loker(end)
 description: Two-Zone Guide Desk visual system built on flat warm-cream stationery, crisp charcoal-olive borders, and color-coded Guide Map capsules for daily job tracking.
 colors:
   meadow-land: "#8ed462"
@@ -134,13 +134,13 @@ components:
     width: "300px"
 ---
 
-# Design System: LokerBang
+# Design System: Loker(end)
 
 ## Overview
 
 **Creative North Star: "The Guide Map Desk"**
 
-LokerBang is a warm, daylight stationery workspace built for daily job-hunting focus without visual fatigue. Inspired by fold-out park guide maps and tactile index ledgers, the interface replaces cold dark telemetry boxes and rigid 0px edges with flat warm-cream paper surfaces, rounded capsule controls, and crisp charcoal-olive linework.
+Loker(end) is a warm, daylight stationery workspace built for daily job-hunting focus without visual fatigue. Inspired by fold-out park guide maps and tactile index ledgers, the interface replaces cold dark telemetry boxes and rigid 0px edges with flat warm-cream paper surfaces, rounded capsule controls, and crisp charcoal-olive linework.
 
 The spatial model separates persistent controls from high-frequency scanning: a sticky 300px ivory rail on the left houses scraper actions, collapsible parameters, and status counts under a single organic meadow-green corner lobe, while the wide right column leads immediately with the active job ledger, one-line capsule filters, and 10/25/50 pagination. Color is flat and functional—five distinct Guide Map hues encode application stages and parameter groups at a glance while keeping high-contrast ink legibility across every pill.
 
@@ -195,7 +195,7 @@ The palette pairs warm cream stationery neutrals with five flat, high-contrast G
 **Character:** A single clean geometric grotesque (`Onest`, weights 400–700) keeps the workspace unified and readable during rapid daily scanning, relying on tight display tracking (`-0.03em` to `-0.04em`), disciplined weight jumps, and tabular numerals rather than a contrasting serif or monospace face.
 
 ### Hierarchy
-- **Display** (`700`, `1.625rem` / `26px`, `line-height: 1.1`, `letter-spacing: -0.03em`): Page heading (`Daftar Lowongan Aktif`) and the left-rail `LokerBang` wordmark (which tightens tracking to `-0.04em` with `line-height: 1`).
+- **Display** (`700`, `1.625rem` / `26px`, `line-height: 1.1`, `letter-spacing: -0.03em`): Page heading (`Daftar Lowongan Aktif`) and the left-rail `Loker(end)` wordmark (which pairs `Loker` in `#1d201b` with `(end)` in a `#1d201b` capsule pill carrying `#8ed462` text, tightening tracking to `-0.04em` with `line-height: 1`).
 - **Headline** (`600`, `1.125rem` / `18px`, `line-height: 1.25`, `letter-spacing: -0.03em`): Card-view job titles and empty-state headline messages.
 - **Title** (`600`, `0.875rem` / `14px`, `line-height: 1.25`): Table job titles, capsule CTA buttons, collapsible `Parameter Scraper` trigger, active rail status rows, and search input text.
 - **Body** (`400` / `500`, `0.9375rem` / `15px` root and `0.875rem` / `14px` ledger cells, `line-height: 1.5`): Default document body, table metadata columns, and descriptive feedback text (`max-width: 52ch` on empty states).
@@ -222,7 +222,7 @@ The desktop shell (`max-width: 1440px`, centered with `28px` horizontal gutter) 
 
 ## Elevation & Depth
 
-LokerBang uses a flat stationery layering model with whisper-soft ambient shadows and crisp ink borders rather than heavy drop shadows, hard offset borders, or frosted glass:
+Loker(end) uses a flat stationery layering model with whisper-soft ambient shadows and crisp ink borders rather than heavy drop shadows, hard offset borders, or frosted glass:
 
 - **Ground vs. Rail vs. Ledger:** Depth comes primarily from surface value steps (`#f5f1e4` Warm Cream ground -> `#faf7ee` Ivory Rail -> `#fcfbf7` Crisp Parchment ledger and cards) paired with `1.5px solid #2c2e2a` outlines on primary working surfaces.
 - **Borderless Soft-Lifted Rail:** The left `.guide-rail` carries no outer border and relies on `--shadow-soft` to separate from the cream ground.
@@ -244,7 +244,7 @@ Every surface, control, and badge follows a strict three-tier rounded geometry p
 - **Nested & Grid Cards (`14px` radius):** `.param-box`, `.job-card`, `.rail-stat-btn`, `.rail-portals__dl`, `.error-banner`, and `.skeleton-row`.
 - **Full Capsules (`9999px` pill radius):** Action buttons, search input, filter `<select>` capsules, segmented view toggle, `status-pill` dropdowns, `portal-pill` tags, parameter chips, summary pills, pagination buttons, and `9px` circular status dots.
 - **Stroke Hierarchy:** Primary interactive capsules, accordion box, ledger shell, and job cards use `1.5px solid #2c2e2a` (`--rule-crisp`), while internal dividers, table rules, and passive portal pills use `1px solid rgba(44, 46, 42, 0.14)` (`--rule-hair`).
-- **Signature Corner Lobe:** A single organic `#8ed462` SVG wave (`156px x 86px`, `viewBox="0 0 220 120"`) is clipped flush into the top-left corner of `.guide-rail` behind the `LokerBang` wordmark.
+- **Signature Corner Lobe:** A single organic `#8ed462` SVG wave (`156px x 86px`, `viewBox="0 0 220 120"`) is clipped flush into the top-left corner of `.guide-rail` behind the `Loker(end)` wordmark.
 
 ### Named Rules
 **The Three-Tier Radius Rule.** Only three radii exist across the UI: `20px` for major workspace containers, `14px` for nested panels and item cards, and `9999px` for interactive pills and badges.

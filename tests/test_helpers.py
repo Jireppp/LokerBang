@@ -5,10 +5,12 @@ from scraper import (
     WIB,
     JobPosting,
     ROLES,
+    build_dynamic_role_config,
     classify_experience,
     infer_role_category,
     is_within_days,
     match_location,
+    match_location_for_targets,
     match_title,
     normalize_url,
     parse_relative_date,
@@ -234,3 +236,26 @@ def test_job_posting_to_row():
     assert p_no_date.to_row(NOW)[1] == "IoT Engineer"
     assert p_no_date.to_row(NOW)[6] == ""
     assert p_no_date.to_row(NOW)[7] == "Not specified"
+
+
+def test_dynamic_role_config_matches_custom_queries():
+    fe = build_dynamic_role_config("Frontend Developer", entry_only=False)
+    assert fe.name == "Frontend Developer"
+    assert fe.queries == ["Frontend Developer"]
+    assert fe.entry_only is False
+    assert match_title("React Frontend Engineer", fe) is True
+    assert match_title("Frontend Developer", fe) is True
+    assert match_title("Backend Engineer", fe) is False
+
+    uiux = build_dynamic_role_config("UI/UX Designer", entry_only=False)
+    assert match_title("Product UI Designer", uiux) is True
+    assert match_title("UX Designer", uiux) is True
+
+
+def test_match_location_for_targets_supports_custom_and_all():
+    assert match_location_for_targets("Surabaya, Jawa Timur", ["Surabaya"]) is True
+    assert match_location_for_targets("Jakarta Selatan", ["Surabaya"]) is False
+    assert match_location_for_targets("Medan, Sumatera Utara", ["Semua"]) is True
+    assert match_location_for_targets("Remote (Indonesia)", ["Remote"]) is True
+    assert match_location_for_targets("Tangerang Selatan, Banten", ["Bandung", "Jakarta"]) is True
+    assert match_location_for_targets("Cimahi, Jawa Barat", ["Bandung"]) is False

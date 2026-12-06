@@ -3,18 +3,28 @@ import {
   ArrowRight,
   ChevronDown,
   Loader2,
+  Plus,
   RefreshCw,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { PortalRunState } from "./types";
 
 interface ScraperControlsProps {
   selectedRoles: string[];
   onToggleRole: (role: string) => void;
+  customQueries: string[];
+  onAddCustomQuery: (query: string) => void;
+  onRemoveCustomQuery: (query: string) => void;
   selectedLocations: string[];
   onToggleLocation: (loc: string) => void;
+  onAddCustomLocation: (loc: string) => void;
   selectedPortals: string[];
   onTogglePortal: (portal: string) => void;
+  days: number;
+  onChangeDays: (days: number) => void;
+  entryOnly: boolean;
+  onChangeEntryOnly: (entryOnly: boolean) => void;
   portalStatus: Record<string, PortalRunState>;
   isRunning: boolean;
   elapsedSeconds: number;
@@ -36,6 +46,8 @@ export const ROLE_OPTIONS = [
 export const LOCATION_OPTIONS = [
   { id: "Bandung", label: "Bandung" },
   { id: "Jakarta", label: "Jakarta Raya" },
+  { id: "Remote", label: "Remote" },
+  { id: "Semua", label: "Semua Indonesia" },
 ];
 
 export const PORTAL_OPTIONS = [
@@ -48,6 +60,8 @@ export const PORTAL_OPTIONS = [
   { id: "indeed", label: "Indeed" },
 ];
 
+const DAY_OPTIONS = [3, 7, 14, 30];
+
 function getPortalDotClass(active: boolean, runState?: PortalRunState): string {
   if (runState === "scraping") return "status-dot--coral";
   if (runState === "done") return "status-dot--land";
@@ -58,10 +72,18 @@ function getPortalDotClass(active: boolean, runState?: PortalRunState): string {
 export const ScraperControls: React.FC<ScraperControlsProps> = ({
   selectedRoles,
   onToggleRole,
+  customQueries,
+  onAddCustomQuery,
+  onRemoveCustomQuery,
   selectedLocations,
   onToggleLocation,
+  onAddCustomLocation,
   selectedPortals,
   onTogglePortal,
+  days,
+  onChangeDays,
+  entryOnly,
+  onChangeEntryOnly,
   portalStatus,
   isRunning,
   elapsedSeconds,
@@ -72,7 +94,26 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
   isRefreshing,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [queryDraft, setQueryDraft] = useState("");
+  const [locationDraft, setLocationDraft] = useState("");
   const showParams = isExpanded || isRunning;
+
+  const totalQueryCount = selectedRoles.length + customQueries.length;
+  const customLocations = selectedLocations.filter(
+    (loc) => !LOCATION_OPTIONS.some((opt) => opt.id.toLowerCase() === loc.toLowerCase())
+  );
+
+  const submitQueryDraft = () => {
+    if (!queryDraft.trim()) return;
+    onAddCustomQuery(queryDraft);
+    setQueryDraft("");
+  };
+
+  const submitLocationDraft = () => {
+    if (!locationDraft.trim()) return;
+    onAddCustomLocation(locationDraft);
+    setLocationDraft("");
+  };
 
   return (
     <section className="rail-controls" aria-label="Aksi dan parameter scraper">
@@ -82,7 +123,7 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
           type="button"
           disabled={
             isRunning ||
-            selectedRoles.length === 0 ||
+            totalQueryCount === 0 ||
             selectedLocations.length === 0 ||
             selectedPortals.length === 0
           }
@@ -144,13 +185,13 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
         {!showParams && (
           <div className="param-summary" aria-label="Ringkasan parameter aktif">
             <span className="summary-pill summary-pill--lilac">
-              {selectedRoles.length} Role
+              {totalQueryCount} Kata kunci
             </span>
             <span className="summary-pill summary-pill--sun">
               {selectedLocations.length} Wilayah
             </span>
             <span className="summary-pill summary-pill--pond">
-              {selectedPortals.length} Portal
+              {selectedPortals.length} Portal · {days}h
             </span>
           </div>
         )}
@@ -163,9 +204,64 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
         >
           <div className="param-collapse__inner">
             <div className="param-box__body">
+              {/* Custom Job Query Input */}
+              <div className="param-group">
+                <label htmlFor="custom-query-input" className="param-group__legend">
+                  Cari loker bebas ({customQueries.length} kustom)
+                </label>
+                <div className="param-input-row">
+                  <input
+                    id="custom-query-input"
+                    type="text"
+                    disabled={!showParams || isRunning}
+                    tabIndex={showParams ? 0 : -1}
+                    value={queryDraft}
+                    onChange={(e) => setQueryDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        submitQueryDraft();
+                      }
+                    }}
+                    placeholder="Mis. Data Analyst, DevOps…"
+                    className="param-input"
+                  />
+                  <button
+                    type="button"
+                    disabled={!showParams || isRunning || !queryDraft.trim()}
+                    tabIndex={showParams ? 0 : -1}
+                    onClick={submitQueryDraft}
+                    aria-label="Tambah kata kunci pencarian"
+                    className="param-add-btn"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                  </button>
+                </div>
+
+                {customQueries.length > 0 && (
+                  <div className="param-pills param-pills--custom">
+                    {customQueries.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        disabled={!showParams || isRunning}
+                        tabIndex={showParams ? 0 : -1}
+                        onClick={() => onRemoveCustomQuery(q)}
+                        aria-label={`Hapus kata kunci ${q}`}
+                        className="param-chip is-active-land"
+                      >
+                        <span>{q}</span>
+                        <X size={12} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Preset Role Quick Picks */}
               <fieldset className="param-group" disabled={!showParams || isRunning}>
                 <legend className="param-group__legend">
-                  Role target ({selectedRoles.length}/5)
+                  Preset cepat ({selectedRoles.length}/5)
                 </legend>
                 <div className="param-pills">
                   {ROLE_OPTIONS.map((role) => {
@@ -186,13 +282,16 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
                 </div>
               </fieldset>
 
+              {/* Target Locations + Custom City */}
               <fieldset className="param-group" disabled={!showParams || isRunning}>
                 <legend className="param-group__legend">
-                  Wilayah pantau ({selectedLocations.length}/2)
+                  Wilayah pantau ({selectedLocations.length})
                 </legend>
                 <div className="param-pills">
                   {LOCATION_OPTIONS.map((loc) => {
-                    const active = selectedLocations.includes(loc.id);
+                    const active = selectedLocations.some(
+                      (s) => s.toLowerCase() === loc.id.toLowerCase()
+                    );
                     return (
                       <button
                         key={loc.id}
@@ -206,9 +305,91 @@ export const ScraperControls: React.FC<ScraperControlsProps> = ({
                       </button>
                     );
                   })}
+                  {customLocations.map((loc) => (
+                    <button
+                      key={loc}
+                      type="button"
+                      tabIndex={showParams ? 0 : -1}
+                      aria-pressed={true}
+                      onClick={() => onToggleLocation(loc)}
+                      aria-label={`Hapus lokasi ${loc}`}
+                      className="param-chip is-active-sun"
+                    >
+                      <span>{loc}</span>
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <div className="param-input-row param-input-row--spaced">
+                  <input
+                    id="custom-location-input"
+                    type="text"
+                    aria-label="Tambah kota lain"
+                    tabIndex={showParams ? 0 : -1}
+                    value={locationDraft}
+                    onChange={(e) => setLocationDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        submitLocationDraft();
+                      }
+                    }}
+                    placeholder="Kota lain: Surabaya, Yogya…"
+                    className="param-input"
+                  />
+                  <button
+                    type="button"
+                    disabled={!showParams || isRunning || !locationDraft.trim()}
+                    tabIndex={showParams ? 0 : -1}
+                    onClick={submitLocationDraft}
+                    aria-label="Tambah kota"
+                    className="param-add-btn"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                  </button>
                 </div>
               </fieldset>
 
+              {/* Experience & Age Window */}
+              <fieldset className="param-group" disabled={!showParams || isRunning}>
+                <legend className="param-group__legend">
+                  Level &amp; batas hari
+                </legend>
+                <div className="param-pills">
+                  <button
+                    type="button"
+                    tabIndex={showParams ? 0 : -1}
+                    aria-pressed={!entryOnly}
+                    onClick={() => onChangeEntryOnly(false)}
+                    className={`param-chip ${!entryOnly ? "is-active-land" : ""}`}
+                  >
+                    Semua Level
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={showParams ? 0 : -1}
+                    aria-pressed={entryOnly}
+                    onClick={() => onChangeEntryOnly(true)}
+                    className={`param-chip ${entryOnly ? "is-active-land" : ""}`}
+                  >
+                    Entry / Junior
+                  </button>
+                  {DAY_OPTIONS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      tabIndex={showParams ? 0 : -1}
+                      aria-pressed={days === d}
+                      onClick={() => onChangeDays(d)}
+                      className={`param-chip num ${days === d ? "is-active-sun" : ""}`}
+                    >
+                      {d}h
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              {/* Source Portals */}
               <fieldset className="param-group" disabled={!showParams || isRunning}>
                 <legend className="param-group__legend">
                   Portal paralel ({selectedPortals.length}/7)

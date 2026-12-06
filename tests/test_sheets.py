@@ -36,6 +36,15 @@ class FakeWorksheet:
     def resize(self, rows: int | None = None, cols: int | None = None) -> None:
         pass
 
+    def update_cell(self, row: int, col: int, value: str) -> None:
+        while len(self.rows[row - 1]) < col:
+            self.rows[row - 1].append("")
+        self.rows[row - 1][col - 1] = value
+
+    def delete_rows(self, start_index: int, end_index: int | None = None) -> None:
+        end = end_index if end_index is not None else start_index
+        del self.rows[start_index - 1 : end]
+
 
 class FakeSpreadsheet:
     def __init__(self, worksheets: dict[str, FakeWorksheet] | None = None) -> None:
@@ -218,3 +227,46 @@ def test_migrates_legacy_9_column_sheet_without_data_loss():
         "https://id.jobstreet.com/id/job/111",
         "https://www.linkedin.com/jobs/view/222",
     }
+
+
+def test_upsert_job_row_only_persists_non_new_and_clear_preserves_header():
+    ws = FakeWorksheet("Job_Tracker", rows=[HEADER])
+    sp = FakeSpreadsheet({"Job_Tracker": ws})
+    syncer = SheetsSync(sp, sheet_name="Job_Tracker")
+
+    job = {
+        "timestamp_scraped": "2026-12-06 21:00:00",
+        "role_category": "Data Analyst",
+        "title": "Junior Data Analyst",
+        "company": "PT Data Nusantara",
+        "location": "Surabaya",
+        "platform": "LinkedIn",
+        "date_posted": "2026-12-05",
+        "experience_level": "Junior",
+        "url": "https://www.linkedin.com/jobs/view/999000111",
+        "status": "New",
+    }
+
+    assert syncer.upsert_job_row(job) == "skipped"
+    assert len(ws.rows) == 1
+
+    job["status"] = "Saved"
+    assert syncer.upsert_job_row(job) == "inserted"
+    assert len(ws.rows) == 2
+    assert ws.rows[1][9] == "Saved"
+
+    job["status"] = "Applied"
+    assert syncer.upsert_job_row(job) == "updated"
+    assert len(ws.rows) == 2
+    assert ws.rows[1][9] == "Applied"
+
+    job["status"] = "New"
+    assert syncer.upsert_job_row(job) == "deleted"
+    assert len(ws.rows) == 1
+
+    job["status"] = "Interview"
+    syncer.upsert_job_row(job)
+    assert len(ws.rows) == 2
+    deleted = syncer.clear_data_rows()
+    assert deleted == 1
+    assert ws.rows == [HEADER]

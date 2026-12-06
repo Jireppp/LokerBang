@@ -30,13 +30,16 @@ const STATUS_OPTIONS: JobStatus[] = [
   "Rejected",
 ];
 
-const ROLE_CATEGORIES = [
+const DEFAULT_ROLE_CATEGORIES = [
   "System Analyst",
   "IoT Engineer",
   "IT Support",
   "Product Support",
   "Technical Writer",
 ];
+
+const METRO_JAKARTA_RE =
+  /\b(jakarta|tangerang|tangsel|bsd|serpong|bekasi|cikarang|depok|bogor|jabodetabek)\b/i;
 
 const PORTAL_NAMES = [
   "LinkedIn",
@@ -133,6 +136,36 @@ export const JobTable: React.FC<JobTableProps> = ({
   const [pageSize, setPageSize] = useState<PageSize>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
 
+  const availableRoles = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const rc of DEFAULT_ROLE_CATEGORIES) {
+      seen.set(rc.toLowerCase(), rc);
+    }
+    for (const job of jobs) {
+      const cat = (job.role_category || "").trim();
+      if (cat && !seen.has(cat.toLowerCase())) {
+        seen.set(cat.toLowerCase(), cat);
+      }
+    }
+    return Array.from(seen.values());
+  }, [jobs]);
+
+  const extraCities = useMemo(() => {
+    const cities = new Set<string>();
+    for (const job of jobs) {
+      const loc = (job.location || "").trim();
+      if (!loc) continue;
+      if (loc.toLowerCase().includes("bandung") || METRO_JAKARTA_RE.test(loc)) {
+        continue;
+      }
+      const primary = loc.split(",")[0].trim();
+      if (primary && !primary.toLowerCase().includes("remote")) {
+        cities.add(primary);
+      }
+    }
+    return Array.from(cities).sort((a, b) => a.localeCompare(b));
+  }, [jobs]);
+
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {
       if (
@@ -156,7 +189,21 @@ export const JobTable: React.FC<JobTableProps> = ({
         if (locationFilter === "Bandung" && !locLower.includes("bandung")) {
           return false;
         }
-        if (locationFilter === "Jakarta" && locLower.includes("bandung")) {
+        if (locationFilter === "Jakarta" && !METRO_JAKARTA_RE.test(job.location)) {
+          return false;
+        }
+        if (
+          locationFilter === "Remote" &&
+          !/\b(remote|wfh|work\s*from\s*home)\b/i.test(job.location)
+        ) {
+          return false;
+        }
+        if (
+          locationFilter !== "Bandung" &&
+          locationFilter !== "Jakarta" &&
+          locationFilter !== "Remote" &&
+          !locLower.includes(locationFilter.toLowerCase())
+        ) {
           return false;
         }
       }
@@ -381,7 +428,7 @@ export const JobTable: React.FC<JobTableProps> = ({
               className="select-capsule"
             >
               <option value="All">Semua Role</option>
-              {ROLE_CATEGORIES.map((rc) => (
+              {availableRoles.map((rc) => (
                 <option key={rc} value={rc}>
                   {rc}
                 </option>
@@ -429,6 +476,12 @@ export const JobTable: React.FC<JobTableProps> = ({
               <option value="All">Semua Wilayah</option>
               <option value="Bandung">Bandung</option>
               <option value="Jakarta">Jakarta &amp; Bodetabek</option>
+              <option value="Remote">Remote / WFH</option>
+              {extraCities.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
             </select>
           </div>
 

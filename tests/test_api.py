@@ -10,8 +10,7 @@ def isolated_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     cache_file = tmp_path / "jobs_cache.json"
     monkeypatch.setattr(api, "CACHE_FILE", cache_file)
     monkeypatch.setattr(api, "_try_load_from_sheets", lambda: None)
-    monkeypatch.setattr(api, "_try_update_sheet_status", lambda url, status: False)
-    monkeypatch.setattr(api, "_try_sync_to_sheets", lambda postings: 0)
+    monkeypatch.setattr(api, "_try_upsert_sheet_job", lambda job: (False, "unconfigured"))
     return cache_file
 
 
@@ -24,7 +23,15 @@ def test_get_jobs_empty_cache():
     assert body["source"] == "cache"
 
 
-def test_patch_job_status_updates_cache():
+def test_patch_job_status_updates_cache_and_upserts_non_new(monkeypatch: pytest.MonkeyPatch):
+    upserted: list[dict[str, str]] = []
+
+    def fake_upsert(job: dict[str, str]) -> tuple[bool, str]:
+        upserted.append(dict(job))
+        return True, "inserted" if job["status"] != "New" else "deleted"
+
+    monkeypatch.setattr(api, "_try_upsert_sheet_job", fake_upsert)
+
     sample = [
         {
             "timestamp_scraped": "2026-11-12 10:00:00",
@@ -45,18 +52,22 @@ def test_patch_job_status_updates_cache():
         "/api/jobs/status",
         json={
             "url": "https://www.linkedin.com/jobs/view/4487719677",
-            "status": "Applied",
+            "status": "Saved",
         },
     )
     assert res.status_code == 200
     body = res.json()
-    assert body["job"]["status"] == "Applied"
+    assert body["job"]["status"] == "Saved"
+    assert body["synced_to_sheets"] is True
+    assert body["sheet_action"] == "inserted"
+    assert len(upserted) == 1
+    assert upserted[0]["status"] == "Saved"
 
     after = client.get("/api/jobs").json()["jobs"]
-    assert after[0]["status"] == "Applied"
+    assert after[0]["status"] == "Saved"
 
 
-def test_post_scrape_runs_and_adds_new_jobs(monkeypatch: pytest.MonkeyPatch):
+def test_post_scrape_runs_without_auto_syncing_new_to_sheets(monkeypatch: pytest.MonkeyPatch):
     from datetime import date
     from scraper import JobPosting
 
@@ -94,6 +105,7 @@ def test_post_scrape_runs_and_adds_new_jobs(monkeypatch: pytest.MonkeyPatch):
     data = res.json()
     assert data["status"] == "completed"
     assert data["new_jobs_count"] == 1
+    assert data["sheets_synced_count"] == 0
     assert data["total_scraped"] == 1
     assert data["portal_status"]["kalibrr"] == "done"
 
@@ -102,3 +114,58 @@ def test_post_scrape_runs_and_adds_new_jobs(monkeypatch: pytest.MonkeyPatch):
     assert jobs[0]["title"] == "IoT Engineer"
     assert jobs[0]["role_category"] == "IoT Engineer"
     assert jobs[0]["status"] == "New"
+
+
+def test_post_scrape_accepts_dynamic_custom_queries(monkeypatch: pytest.MonkeyPatch):
+    from datetime import date
+    from scraper import JobPosting
+
+    captured: dict[str, object] = {}
+
+    def fake_pipeline(role_keys, locations, portal_names, days=14, custom_queries=None, entry_only=True):
+        captured["role_keys"] = role_keys
+        captured["locations"] = locations
+        captured["custom_queries"] = custom_queries
+        captured["entry_only"] = entry_only
+        api._scrape_state["portal_status"] = {p: "done" for p in portal_names}
+        return (
+            [
+                JobPosting(
+                    title="Data Analyst",
+                    company="PT Analitik Surabaya",
+                    location="Surabaya, Jawa Timur",
+                    platform="LinkedIn",
+                    url="https://www.linkedin.com/jobs/view/777888999",
+                    date_posted=date(2026, 12, 5),
+                    experience_level="Not specified",
+                    role_category="Data Analyst",
+                )
+            ],
+            {"LinkedIn": "ok (1)"},
+        )
+
+    monkeypatch.setattr(api, "_run_scraper_pipeline", fake_pipeline)
+
+    client = TestClient(api.app)
+    res = client.post(
+        "/api/scrape",
+        json={
+            "roles": [],
+            "custom_queries": ["Data Analyst"],
+            "locations": ["Surabaya"],
+            "portals": ["linkedin"],
+            "days": 7,
+            "entry_only": False,
+            "async_mode": False,
+        },
+    )
+    assert res.status_code == 200
+    assert captured["role_keys"] == []
+    assert captured["custom_queries"] == ["Data Analyst"]
+    assert captured["locations"] == ["Surabaya"]
+    assert captured["entry_only"] is False
+
+    jobs = client.get("/api/jobs").json()["jobs"]
+    assert len(jobs) == 1
+    assert jobs[0]["role_category"] == "Data Analyst"
+    assert jobs[0]["location"] == "Surabaya, Jawa Timur"

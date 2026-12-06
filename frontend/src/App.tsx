@@ -26,6 +26,7 @@ export const App: React.FC = () => {
     "product_support",
     "technical_writer",
   ]);
+  const [customQueries, setCustomQueries] = useState<string[]>([]);
   const [selectedLocations, setSelectedLocations] = useState<string[]>([
     "Bandung",
     "Jakarta",
@@ -39,6 +40,8 @@ export const App: React.FC = () => {
     "techinasia",
     "indeed",
   ]);
+  const [days, setDays] = useState<number>(14);
+  const [entryOnly, setEntryOnly] = useState<boolean>(false);
 
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<string>("Siap");
@@ -47,7 +50,7 @@ export const App: React.FC = () => {
     Record<string, PortalRunState>
   >({});
   const [lastTelemetryText, setLastTelemetryText] = useState<string>(
-    "Siap memindai lowongan terbaru dari 7 portal."
+    "Siap memindai lowongan terbaru. Hanya status selain New yang masuk ke Google Sheets."
   );
 
   const pollIntervalRef = useRef<number | null>(null);
@@ -67,17 +70,17 @@ export const App: React.FC = () => {
       const latestStamp = data.jobs[0]?.timestamp_scraped;
       if (refreshSheets) {
         setLastTelemetryText(
-          `Sinkronisasi selesai: ${data.count} lowongan dimuat dari ${
-            data.source === "sheets" ? "Google Sheets" : "cache lokal"
-          }.`
+          `Sinkronisasi selesai: ${data.count} lowongan dimuat (${
+            data.source === "sheets" ? "Google Sheets + cache" : "cache lokal"
+          }).`
         );
       } else if (latestStamp) {
         setLastTelemetryText(
-          `Pembaruan terakhir ${latestStamp} WIB (${data.count} lowongan aktif).`
+          `Pembaruan terakhir ${latestStamp} WIB (${data.count} lowongan di cache).`
         );
       } else {
         setLastTelemetryText(
-          "Belum ada data lowongan. Tekan Tarik Lowongan untuk memulai."
+          "Belum ada data lowongan. Atur kata kunci lalu tekan Tarik Lowongan."
         );
       }
     } catch (err: unknown) {
@@ -100,17 +103,62 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const handleToggle = (
+  const handleToggleItem = (
     list: string[],
     setList: React.Dispatch<React.SetStateAction<string[]>>,
-    item: string
+    item: string,
+    allowEmpty = false
   ) => {
     if (list.includes(item)) {
-      if (list.length > 1) {
+      if (allowEmpty || list.length > 1) {
         setList(list.filter((x) => x !== item));
       }
     } else {
       setList([...list, item]);
+    }
+  };
+
+  const handleAddCustomQuery = (raw: string) => {
+    const clean = raw.trim();
+    if (!clean) return;
+    if (customQueries.some((q) => q.toLowerCase() === clean.toLowerCase())) {
+      return;
+    }
+    setCustomQueries((prev) => [...prev, clean]);
+  };
+
+  const handleRemoveCustomQuery = (query: string) => {
+    setCustomQueries((prev) => prev.filter((q) => q !== query));
+  };
+
+  const handleAddCustomLocation = (raw: string) => {
+    const clean = raw.trim();
+    if (!clean) return;
+    if (selectedLocations.some((l) => l.toLowerCase() === clean.toLowerCase())) {
+      return;
+    }
+    if (clean.toLowerCase() === "semua") {
+      setSelectedLocations(["Semua"]);
+      return;
+    }
+    setSelectedLocations((prev) => [
+      ...prev.filter((l) => l.toLowerCase() !== "semua"),
+      clean,
+    ]);
+  };
+
+  const handleToggleLocation = (loc: string) => {
+    if (loc === "Semua") {
+      setSelectedLocations(["Semua"]);
+      return;
+    }
+    const withoutAll = selectedLocations.filter((x) => x.toLowerCase() !== "semua");
+    if (withoutAll.includes(loc)) {
+      if (withoutAll.length > 1) {
+        setSelectedLocations(withoutAll.filter((x) => x !== loc));
+      }
+    } else {
+      setSelectedLocations([...withoutAll, loc]);
     }
   };
 
@@ -140,7 +188,7 @@ export const App: React.FC = () => {
             ? `${st.finished_at} WIB`
             : "baru saja";
           setLastTelemetryText(
-            `Penarikan selesai (${finishedAt}): ${newCount} lowongan baru dari ${totalScraped} hasil pindaian.`
+            `Penarikan selesai (${finishedAt}): ${newCount} lowongan baru disimpan ke cache dari ${totalScraped} hasil pindaian.`
           );
           await loadData(false);
         }
@@ -152,6 +200,7 @@ export const App: React.FC = () => {
 
   const handleRunScraper = async () => {
     if (isRunning) return;
+    if (selectedRoles.length === 0 && customQueries.length === 0) return;
     try {
       const initialMap: Record<string, PortalRunState> = {};
       for (const p of selectedPortals) {
@@ -160,9 +209,11 @@ export const App: React.FC = () => {
       setPortalStatus(initialMap);
       await triggerScrape({
         roles: selectedRoles,
+        custom_queries: customQueries,
         locations: selectedLocations,
         portals: selectedPortals,
-        days: 14,
+        days,
+        entry_only: entryOnly,
       });
       startPolling();
     } catch (err: unknown) {
@@ -182,9 +233,19 @@ export const App: React.FC = () => {
       setJobs((prev) =>
         prev.map((j) => (j.url === url ? { ...j, status: res.job.status } : j))
       );
-      setLastTelemetryText(
-        `Status “${res.job.title}” (${res.job.company}) diperbarui ke ${newStatus}.`
-      );
+      if (newStatus === "New") {
+        setLastTelemetryText(
+          `Status “${res.job.title}” dikembalikan ke New (dilepas dari Google Sheets).`
+        );
+      } else if (res.synced_to_sheets) {
+        setLastTelemetryText(
+          `“${res.job.title}” (${res.job.company}) disimpan sebagai ${newStatus} & masuk ke Google Sheets.`
+        );
+      } else {
+        setLastTelemetryText(
+          `Status “${res.job.title}” (${res.job.company}) diperbarui ke ${newStatus} di cache lokal.`
+        );
+      }
     } catch (err: unknown) {
       const detail =
         err instanceof Error && err.message
@@ -201,7 +262,7 @@ export const App: React.FC = () => {
     <div className="guide-shell">
       <div className="guide-workspace">
         {/* Left Compact Guide Rail */}
-        <aside className="guide-rail" aria-label="Kontrol dan ringkasan LokerBang">
+        <aside className="guide-rail" aria-label="Kontrol dan ringkasan Loker(end)">
           {/* Decorative Organic Meadow-Green Corner Lobe */}
           <svg
             className="rail-lobe"
@@ -216,8 +277,9 @@ export const App: React.FC = () => {
           </svg>
 
           <header className="rail-brand">
-            <a href="/" aria-label="Beranda LokerBang" className="rail-wordmark">
-              LokerBang
+            <a href="/" aria-label="Beranda Loker(end)" className="rail-wordmark">
+              <span className="rail-wordmark__main">Loker</span>
+              <span className="rail-wordmark__end">(end)</span>
             </a>
             <div className="rail-sync">
               <span
@@ -234,7 +296,7 @@ export const App: React.FC = () => {
                 {isRunning
                   ? `Menarik data · ${elapsedSeconds}d`
                   : sheetsConfigured
-                    ? "Job_Tracker · WIB"
+                    ? "Job_Tracker · Sync non-New"
                     : `Cache lokal (${source}) · WIB`}
               </span>
             </div>
@@ -242,15 +304,23 @@ export const App: React.FC = () => {
 
           <ScraperControls
             selectedRoles={selectedRoles}
-            onToggleRole={(r) => handleToggle(selectedRoles, setSelectedRoles, r)}
-            selectedLocations={selectedLocations}
-            onToggleLocation={(l) =>
-              handleToggle(selectedLocations, setSelectedLocations, l)
+            onToggleRole={(r) =>
+              handleToggleItem(selectedRoles, setSelectedRoles, r, true)
             }
+            customQueries={customQueries}
+            onAddCustomQuery={handleAddCustomQuery}
+            onRemoveCustomQuery={handleRemoveCustomQuery}
+            selectedLocations={selectedLocations}
+            onToggleLocation={handleToggleLocation}
+            onAddCustomLocation={handleAddCustomLocation}
             selectedPortals={selectedPortals}
             onTogglePortal={(p) =>
-              handleToggle(selectedPortals, setSelectedPortals, p)
+              handleToggleItem(selectedPortals, setSelectedPortals, p, false)
             }
+            days={days}
+            onChangeDays={setDays}
+            entryOnly={entryOnly}
+            onChangeEntryOnly={setEntryOnly}
             portalStatus={portalStatus}
             isRunning={isRunning}
             elapsedSeconds={elapsedSeconds}
@@ -285,10 +355,10 @@ export const App: React.FC = () => {
       <footer className="guide-footer">
         <div className="guide-footer__inner">
           <span>
-            LokerBang · Bandung Raya &amp; Jabodetabek (7 Portal Indonesia)
+            Loker(end) · Pencarian dinamis 7 Portal Kerja Indonesia
           </span>
           <span className="num">
-            Jendela pantau ≤ 14 hari · Sinkronisasi Google Sheets (WIB UTC+7)
+            Google Sheets hanya menyimpan lowongan Saved, Applied, Interview &amp; Rejected (WIB UTC+7)
           </span>
         </div>
       </footer>

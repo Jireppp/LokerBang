@@ -23,11 +23,13 @@ from scraper import (  # noqa: E402
     ALL_PORTALS,
     HEADER,
     ROLES,
+    RoleConfig,
     SEARCH_LOCATIONS,
     WIB,
     HttpClient,
     JobPosting,
     SheetsSync,
+    build_dynamic_role_config,
     build_scrapers,
     infer_role_category,
     normalize_url,
@@ -54,9 +56,9 @@ PORTAL_KEY_MAP: dict[str, str] = {
 }
 
 app = FastAPI(
-    title="LokerBang Telemetry API Bridge",
-    version="2.0.0",
-    description="FastAPI bridge for LokerBang 7-portal parallel job scraper and Google Sheets tracker.",
+    title="Loker(end) API Bridge",
+    version="2.1.0",
+    description="FastAPI bridge for Loker(end) 7-portal dynamic job scraper and curated Google Sheets tracker.",
 )
 
 app.add_middleware(
@@ -69,10 +71,12 @@ app.add_middleware(
 
 
 class ScrapeRequest(BaseModel):
-    roles: list[str] = Field(default_factory=lambda: list(ROLES.keys()))
+    roles: list[str] = Field(default_factory=list)
+    custom_queries: list[str] = Field(default_factory=list)
     locations: list[str] = Field(default_factory=lambda: ["Bandung", "Jakarta"])
     portals: list[str] = Field(default_factory=lambda: list(ALL_PORTALS))
     days: int = Field(default=14, ge=1, le=60)
+    entry_only: bool = Field(default=True)
     async_mode: bool = Field(default=False)
 
 
@@ -216,28 +220,18 @@ def _try_sync_to_sheets(postings: list[JobPosting]) -> int:
         return 0
 
 
-def _try_update_sheet_status(target_url: str, new_status: str) -> bool:
+def _try_upsert_sheet_job(job: dict[str, str]) -> tuple[bool, str]:
     creds = _sheets_credentials()
     if not creds:
-        return False
+        return False, "unconfigured"
     sa_path, spreadsheet_id, sheet_name = creds
-    norm_target = normalize_url(target_url)
     try:
         syncer = SheetsSync.from_env(sa_path, spreadsheet_id, sheet_name)
-        rows = syncer.worksheet.get_all_values()
-        if not rows:
-            return False
-        header = [h.strip() for h in rows[0]]
-        url_idx = header.index("Job_URL") if "Job_URL" in header else 8
-        status_idx = header.index("Status") if "Status" in header else 9
-
-        for row_num, r in enumerate(rows[1:], start=2):
-            if len(r) > url_idx and normalize_url(r[url_idx]) == norm_target:
-                syncer.worksheet.update_cell(row_num, status_idx + 1, new_status)
-                return True
+        action = syncer.upsert_job_row(job)
+        return action in ("inserted", "updated", "deleted"), action
     except Exception as exc:
-        logger.warning("Failed to update status in Google Sheets: %s", exc)
-    return False
+        logger.warning("Failed to upsert job in Google Sheets: %s", exc)
+        return False, "error"
 
 
 def _posting_to_dict(p: JobPosting, scraped_at: datetime) -> dict[str, str]:
@@ -261,6 +255,8 @@ def _run_scraper_pipeline(
     locations: list[str],
     portal_names: list[str],
     days: int = 14,
+    custom_queries: list[str] | None = None,
+    entry_only: bool = True,
 ) -> tuple[list[JobPosting], dict[str, str]]:
     now = datetime.now(WIB)
     client = HttpClient(min_delay=1.5, max_delay=3.0)
@@ -287,8 +283,27 @@ def _run_scraper_pipeline(
             now=now,
             use_playwright=True,
         )
-        roles = [ROLES[k] for k in role_keys if k in ROLES]
-        target_locs = locations or SEARCH_LOCATIONS
+        roles: list[RoleConfig] = []
+        for k in role_keys:
+            if k in ROLES:
+                base_role = ROLES[k]
+                if base_role.entry_only == entry_only:
+                    roles.append(base_role)
+                else:
+                    roles.append(
+                        RoleConfig(
+                            name=base_role.name,
+                            queries=base_role.queries,
+                            entry_only=entry_only,
+                            title_patterns=base_role.title_patterns,
+                        )
+                    )
+        for q in custom_queries or []:
+            clean_q = q.strip()
+            if clean_q:
+                roles.append(build_dynamic_role_config(clean_q, entry_only=entry_only))
+
+        target_locs = [loc.strip() for loc in locations if loc and loc.strip()] or SEARCH_LOCATIONS
         return run_scrapers(
             scrapers=scrapers,
             roles=roles,
@@ -308,18 +323,24 @@ def _execute_scrape_job(req: ScrapeRequest) -> dict[str, Any]:
     _scrape_state["finished_at"] = None
     _scrape_state["portal_status"] = {p.lower(): "pending" for p in req.portals}
     _scrape_state["current_step"] = (
-        f"Initializing parallel scraper for {', '.join(req.portals)}..."
+        f"Memulai scraper paralel pada {', '.join(req.portals)}..."
     )
 
     try:
+        pipeline_kwargs: dict[str, Any] = {"days": req.days}
+        if req.custom_queries:
+            pipeline_kwargs["custom_queries"] = req.custom_queries
+        if not req.entry_only:
+            pipeline_kwargs["entry_only"] = req.entry_only
+
         postings, portal_summary = _run_scraper_pipeline(
-            role_keys=req.roles,
-            locations=req.locations,
-            portal_names=req.portals,
-            days=req.days,
+            req.roles,
+            req.locations,
+            req.portals,
+            **pipeline_kwargs,
         )
 
-        _scrape_state["current_step"] = "Syncing results to cache & Google Sheets..."
+        _scrape_state["current_step"] = "Menyimpan hasil penarikan ke cache lokal..."
         existing_jobs = _load_cache()
         if not existing_jobs:
             sheet_jobs = _try_load_from_sheets()
@@ -328,7 +349,6 @@ def _execute_scrape_job(req: ScrapeRequest) -> dict[str, Any]:
 
         seen_urls = {normalize_url(j.get("url", "")) for j in existing_jobs if j.get("url")}
         new_dicts: list[dict[str, str]] = []
-        new_postings: list[JobPosting] = []
 
         for p in postings:
             norm = normalize_url(p.url)
@@ -336,18 +356,16 @@ def _execute_scrape_job(req: ScrapeRequest) -> dict[str, Any]:
                 continue
             seen_urls.add(norm)
             p.url = norm
-            new_postings.append(p)
             new_dicts.append(_posting_to_dict(p, now))
 
         merged = new_dicts + existing_jobs
         _save_cache(merged)
-        sheets_added = _try_sync_to_sheets(new_postings)
 
         elapsed = round(time.time() - started_ts, 1)
         result = {
             "status": "completed",
             "new_jobs_count": len(new_dicts),
-            "sheets_synced_count": sheets_added,
+            "sheets_synced_count": 0,
             "total_scraped": len(postings),
             "total_in_tracker": len(merged),
             "portal_summary": portal_summary,
@@ -356,7 +374,7 @@ def _execute_scrape_job(req: ScrapeRequest) -> dict[str, Any]:
             "finished_at": datetime.now(WIB).strftime("%Y-%m-%d %H:%M:%S"),
         }
         _scrape_state["last_result"] = result
-        _scrape_state["current_step"] = f"Completed ({len(new_dicts)} new jobs)"
+        _scrape_state["current_step"] = f"Selesai ({len(new_dicts)} lowongan baru di cache)"
         return result
     except Exception as exc:
         logger.exception("Scrape job failed: %s", exc)
@@ -428,12 +446,31 @@ def get_scrape_status() -> dict[str, Any]:
 @app.post("/api/scrape")
 def trigger_scrape(req: ScrapeRequest) -> dict[str, Any]:
     valid_roles = [r for r in req.roles if r in ROLES]
-    if not valid_roles:
-        raise HTTPException(status_code=400, detail="Pilih minimal 1 target role yang valid.")
+    clean_custom: list[str] = []
+    seen_q: set[str] = set()
+    for q in req.custom_queries:
+        cleaned = q.strip()
+        if cleaned and cleaned.lower() not in seen_q:
+            seen_q.add(cleaned.lower())
+            clean_custom.append(cleaned)
+
+    if not valid_roles and not clean_custom:
+        raise HTTPException(
+            status_code=400,
+            detail="Pilih minimal 1 kategori preset atau masukkan minimal 1 kata kunci lowongan.",
+        )
+
     valid_portals = [p.lower() for p in req.portals if p.lower() in set(ALL_PORTALS)]
     if not valid_portals:
         raise HTTPException(status_code=400, detail="Pilih minimal 1 portal yang valid.")
+
+    clean_locations = [loc.strip() for loc in req.locations if loc and loc.strip()]
+    if not clean_locations:
+        clean_locations = ["Bandung", "Jakarta"]
+
     req.roles = valid_roles
+    req.custom_queries = clean_custom
+    req.locations = clean_locations
     req.portals = valid_portals
 
     if not _scrape_lock.acquire(blocking=False):
@@ -484,10 +521,11 @@ def update_job_status(req: StatusUpdateRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Lowongan tidak ditemukan di cache.")
 
     _save_cache(jobs)
-    synced_to_sheet = _try_update_sheet_status(target_norm, new_status)
+    synced_to_sheet, sheet_action = _try_upsert_sheet_job(updated_job)
 
     return {
         "status": "ok",
         "job": updated_job,
         "synced_to_sheets": synced_to_sheet,
+        "sheet_action": sheet_action,
     }

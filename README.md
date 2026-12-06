@@ -1,135 +1,139 @@
-# LokerBang — Job Scraper to Google Sheets
+# Loker(end)
 
-Skrip automasi Python untuk mengambil lowongan kerja terbaru (**<= 14 hari terakhir**) dari **LinkedIn Jobs**, **Jobstreet Indonesia**, dan **Glints Indonesia**, lalu menyinkronkannya ke Google Sheets (`Job_Tracker`) secara otomatis dengan deduplikasi URL dan batch update.
+**Dynamic Multi-Portal Job Search & Curated Application Tracker**
 
-## Target Pencarian
-- **Role A — System Analyst**: Entry Level / Fresh Graduate / Junior / 0–2 tahun (lowongan tanpa keterangan level tetap disertakan sebagai `"Not specified"` agar tidak ada peluang yang terlewat).
-- **Role B — IoT Engineer**: `"IoT Engineer"`, `"Internet of Things Engineer"`, `"Hardware & IoT"` (semua level).
-- **Lokasi**: Bandung, Jakarta, dan Bodetabek (Tangerang, Tangerang Selatan, BSD, Serpong, Bekasi, Cikarang, Depok, Bogor).
+Loker(end) adalah ruang kerja pencarian kerja berbasis Python, FastAPI, dan React yang menarik lowongan terbaru secara paralel dari **7 portal kerja Indonesia**, menyimpannya di cache lokal untuk ditinjau, dan menyinkronkan **hanya lowongan pilihan Anda** ke Google Sheets (`Job_Tracker`).
 
 ---
 
-## 1. Instalasi Dependencies
+## Fitur Utama
 
-Pastikan **Python 3.10+** sudah terpasang, lalu jalankan di PowerShell / Terminal pada folder proyek ini:
+- **Pencarian Dinamis & Fleksibel**
+  - Masukkan kata kunci posisi bebas (*custom queries* seperti `Data Analyst`, `Frontend Developer`, `DevOps`, `UI/UX Designer`) atau gunakan 5 *preset* bawaan (`System Analyst`, `IoT Engineer`, `IT Support`, `Product Support`, `Technical Writer`).
+  - Pilih wilayah target secara dinamis (`Bandung`, `Jakarta Raya`, `Remote`, `Semua Indonesia`, atau ketik kota lain seperti `Surabaya`, `Yogyakarta`), rentang umur lowongan (`3`, `7`, `14`, atau `30` hari), serta filter level pengalaman (`Semua Level` atau `Entry / Junior`).
+- **7 Portal Kerja Paralel & Deduplikasi Otomatis**
+  - Menarik lowongan secara bersamaan dari **LinkedIn**, **Jobstreet**, **Glints**, **Kalibrr**, **Dealls**, **Tech in Asia**, dan **Indeed** dengan normalisasi URL kanonik agar tidak terjadi duplikasi.
+  - Menggunakan `httpx` untuk HTTP cepat serta fallback **Playwright Chromium** otomatis untuk portal berproteksi WAF/Cloudflare (`Glints`, `Indeed`).
+- **Sinkronisasi Google Sheets Terkurasi (Anti-Sampah)**
+  - Hasil penarikan baru (`Status: New`) disimpan di cache lokal (`backend/jobs_cache.json`) sehingga Google Sheets Anda tidak penuh oleh ratusan baris yang belum ditinjau.
+  - Baris **hanya masuk ke Google Sheets (`Job_Tracker`)** saat Anda mengubah statusnya menjadi `Saved`, `Applied`, `Interview`, atau `Rejected`. Jika dikembalikan ke `New`, baris tersebut otomatis dilepas dari sheet.
+- **Dashboard Web Interaktif (*Two-Zone Guide Desk*)**
+  - Panel kontrol **Parameter Scraper** yang dapat dilipat (*collapsible*) agar daftar lowongan langsung mendominasi layar.
+  - Filter instan berdasarkan status, kata kunci, kategori role dinamis, portal, dan wilayah.
+  - Mendukung mode tampilan **Tabel** dan **Kartu** lengkap dengan pagination **10 / 25 / 50** per halaman.
 
-```powershell
-pip install -r requirements.txt
-playwright install chromium
+---
+
+## Struktur Proyek
+
+```text
+.
+├── scraper.py              # Engine scraper paralel 7 portal, parser, & SheetsSync
+├── backend/
+│   ├── api.py              # FastAPI bridge (/api/jobs, /api/scrape, /api/jobs/status)
+│   └── jobs_cache.json     # Cache lokal hasil penarikan lowongan
+├── frontend/               # React 18 + TypeScript + Vite + Tailwind CSS dashboard
+│   ├── index.html
+│   └── src/
+│       ├── App.tsx
+│       ├── ScraperControls.tsx
+│       ├── StatsCards.tsx
+│       ├── JobTable.tsx
+│       └── ...
+├── tests/                  # Suite unit & integration test (pytest)
+├── start-dashboard.ps1     # Skrip peluncur 1-klik Backend + Frontend (Windows)
+├── requirements.txt        # Dependensi Python runtime
+└── requirements-dev.txt    # Dependensi pengembangan & testing
 ```
 
-> Catatan: `playwright install chromium` dipakai sebagai fallback otomatis untuk Glints karena endpoint API Glints dilindungi Cloudflare/WAF. LinkedIn dan Jobstreet diambil langsung via HTTP cepat (`httpx`).
+---
+
+## 1. Prasyarat & Instalasi
+
+Pastikan **Python 3.10+** dan **Node.js 18+** sudah terpasang, lalu jalankan pada direktori proyek:
+
+```powershell
+# Dependensi Python & browser Playwright (fallback Glints / Indeed)
+pip install -r requirements.txt
+playwright install chromium
+
+# Dependensi Frontend
+cd frontend
+npm install
+cd ..
+```
 
 ---
 
-## 2. Panduan Setup Service Account Google Sheets
+## 2. Konfigurasi Google Sheets (`Job_Tracker`)
 
-Agar skrip dapat menulis ke Google Sheets tanpa login manual di browser:
+Agar Loker(end) dapat menyinkronkan lowongan terkurasi ke Google Sheets:
 
-1. **Buka Google Cloud Console**
-   - Kunjungi [https://console.cloud.google.com/](https://console.cloud.google.com/) dan buat project baru (atau pilih project yang sudah ada).
+1. **Siapkan Project di Google Cloud Console**
+   - Aktifkan **Google Sheets API** dan **Google Drive API** di menu **APIs & Services > Library**.
+2. **Buat Service Account & Unduh Key JSON**
+   - Masuk ke **APIs & Services > Credentials > + CREATE CREDENTIALS > Service account**.
+   - Isi nama service account (misalnya `lokerend-bot`), buat key bertipe **JSON** di tab **Keys**, lalu simpan file ke root proyek sebagai `service_account.json`. *(Jangan pernah meng-upload file ini ke repositori publik.)*
+3. **Bagikan Spreadsheet ke Service Account**
+   - Buka `service_account.json`, salin nilai `"client_email"`, lalu klik **Share** di Google Spreadsheet target Anda dengan akses **Editor**.
+4. **Isi File `.env`**
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+   Sesuaikan isi `.env`:
+   - `SERVICE_ACCOUNT_FILE=service_account.json`
+   - `SPREADSHEET_ID=<id_dari_url_spreadsheet_anda>`
+   - `SHEET_NAME=Job_Tracker`
 
-2. **Aktifkan API yang Dibutuhkan**
-   - Masuk ke menu **APIs & Services > Library**.
-   - Cari dan klik **Enable** pada dua API berikut:
-     1. **Google Sheets API**
-     2. **Google Drive API**
-
-3. **Buat Service Account & Unduh File JSON**
-   - Masuk ke menu **APIs & Services > Credentials**.
-   - Klik **+ CREATE CREDENTIALS > Service account**.
-   - Isi nama bebas (misalnya `lokerbang-bot`), lalu klik **Create and Continue** hingga **Done**.
-   - Klik Service Account yang baru dibuat pada daftar, buka tab **Keys**.
-   - Klik **Add Key > Create new key**, pilih **JSON**, lalu klik **Create**.
-   - File `.json` akan terunduh otomatis. Simpan file tersebut di folder proyek ini dengan nama `service_account.json` (jangan pernah di-upload ke Git publik).
-
-4. **Bagikan (Share) Spreadsheet ke Email Service Account**
-   - Buka file `service_account.json` dengan teks editor, salin nilai pada field `"client_email"` (contoh: `lokerbang-bot@project-id.iam.gserviceaccount.com`).
-   - Buat atau buka Google Spreadsheet Anda di browser.
-   - Klik tombol **Share** (Bagikan) di kanan atas, tempelkan alamat `"client_email"` tadi, pastikan aksesnya **Editor**, lalu klik **Send / Share**.
-
-5. **Salin `SPREADSHEET_ID` ke File `.env`**
-   - Lihat URL Google Spreadsheet Anda di browser:
-     ```
-     https://docs.google.com/spreadsheets/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890/edit
-     ```
-   - Bagian di antara `/d/` dan `/edit` adalah `SPREADSHEET_ID`.
-   - Salin `.env.example` menjadi `.env`:
-     ```powershell
-     Copy-Item .env.example .env
-     ```
-   - Isi nilai `SERVICE_ACCOUNT_FILE` dan `SPREADSHEET_ID` di dalam `.env`.
+**Skema 10 Kolom `Job_Tracker`:**
+`Timestamp_Scraped | Role_Category | Job_Title | Company | Location | Platform | Date_Posted | Experience_Level | Job_URL | Status`
 
 ---
 
 ## 3. Cara Menjalankan
 
-### A. Tes tanpa menulis ke Google Sheets (`--dry-run`)
-Gunakan mode ini untuk memastikan ketiganya berjalan dan melihat daftar lowongan di layar:
+### A. Web Dashboard + FastAPI Backend (Direkomendasikan)
 
-```powershell
-python scraper.py --dry-run
-```
-
-### B. Sinkronisasi penuh ke Google Sheets
-Menjalankan seluruh portal dan menambahkan hanya lowongan baru ke tab `Job_Tracker`:
-
-```powershell
-python scraper.py
-```
-
-Jika tab `Job_Tracker` belum ada di spreadsheet Anda, skrip akan membuatnya otomatis lengkap dengan header:
-`[Timestamp_Scraped, Job_Title, Company, Location, Platform, Date_Posted, Experience_Level, Job_URL, Status]`
-
-Kolom `Status` diisi `"New"` untuk baris baru. Baris lama yang sudah pernah masuk **tidak akan pernah ditimpa**, sehingga Anda bebas mengubah kolom `Status` (misalnya menjadi `Applied`, `Interview`, atau `Skip`).
-
-### C. Opsi CLI Tambahan
-```powershell
-# Hanya portal tertentu
-python scraper.py --portals linkedin,jobstreet
-
-# Hanya salah satu role
-python scraper.py --roles system_analyst
-
-# Matikan fallback Playwright (hanya HTTP)
-python scraper.py --no-playwright
-
-# Ubah batas umur lowongan (default 14 hari)
-python scraper.py --days 7
-```
-
-Log eksekusi disimpan otomatis di `logs/scraper.log` (maks. 1 MB × 3 file rotasi).
-
----
-
-## 4. Menjalankan Web Dashboard UI & FastAPI Bridge
-
-Proyek ini dilengkapi **Web Dashboard UI** (React + TypeScript + Vite + Tailwind CSS) dan **FastAPI Bridge** (`backend/api.py`) agar Anda dapat menjalankan scraper dengan 1 klik dan memantau lowongan langsung dari browser.
-
-### Cara 1: Jalankan Sekaligus via Skrip PowerShell
+**1-Klik via PowerShell:**
 ```powershell
 .\start-dashboard.ps1
 ```
 
-### Cara 2: Jalankan di 2 Terminal Terpisah
-
-**Terminal 1 — Backend API (Port 8000):**
+**Atau jalankan di 2 terminal terpisah:**
 ```powershell
+# Terminal 1 — Backend API (Port 8000)
 python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000 --reload
-```
 
-**Terminal 2 — Frontend Dashboard (Port 5173):**
-```powershell
+# Terminal 2 — Frontend Dashboard (Port 5173)
 cd frontend
 npm run dev
 ```
-Lalu buka **`http://localhost:5173`** di browser Anda.
+Buka **`http://localhost:5173`** di browser Anda.
+
+### B. Mode CLI (`scraper.py`)
+
+```powershell
+# Uji coba tanpa menulis ke Google Sheets
+python scraper.py --dry-run
+
+# Filter portal, role preset, atau rentang hari
+python scraper.py --portals linkedin,jobstreet --roles system_analyst --days 7
+
+# Nonaktifkan fallback Playwright (HTTP only)
+python scraper.py --no-playwright
+```
+
+Log eksekusi CLI tersimpan otomatis pada `logs/scraper.log` (rotasi 1 MB × 3 file).
 
 ---
 
-## 5. Menjadwalkan Otomatis di Windows Task Scheduler (Opsional)
+## 4. Pengujian & Build
 
-Saat nanti Anda ingin menjalankannya terjadwal otomatis setiap hari:
-- **Program/script**: path ke `python.exe` Anda (cek dengan `where.exe python` di PowerShell).
-- **Add arguments**: `scraper.py`
-- **Start in**: `C:\Users\penap\Documents\Project_Fik\LokerBang`
+```powershell
+# Jalankan seluruh test Python (backend & scraper)
+python -m pytest -v
+
+# Verifikasi type-check & production build frontend
+cd frontend
+npm run build
+```
