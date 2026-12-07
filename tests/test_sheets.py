@@ -9,8 +9,13 @@ NOW = datetime(2026, 11, 12, 10, 0, 0, tzinfo=WIB)
 class FakeWorksheet:
     def __init__(self, title: str, rows: list[list[str]] | None = None) -> None:
         self.title = title
+        self.id = 0
+        self.row_count = 1000
         self.rows: list[list[str]] = [list(r) for r in (rows or [])]
         self.append_rows_calls: list[tuple[list[list[str]], str | None]] = []
+        self.batch_format_calls: list[list[dict]] = []
+        self.freeze_calls: list[int] = []
+        self.basic_filter_calls: list[tuple[int, int, int, int]] = []
 
     def get_all_values(self) -> list[list[str]]:
         return [list(r) for r in self.rows]
@@ -45,10 +50,27 @@ class FakeWorksheet:
         end = end_index if end_index is not None else start_index
         del self.rows[start_index - 1 : end]
 
+    def batch_format(self, formats: list[dict]) -> None:
+        self.batch_format_calls.append(formats)
+
+    def freeze(self, rows: int | None = None, cols: int | None = None) -> None:
+        if rows is not None:
+            self.freeze_calls.append(rows)
+
+    def set_basic_filter(self, first_row: int, first_col: int, last_row: int, last_col: int) -> None:
+        self.basic_filter_calls.append((first_row, first_col, last_row, last_col))
+
 
 class FakeSpreadsheet:
     def __init__(self, worksheets: dict[str, FakeWorksheet] | None = None) -> None:
         self._worksheets: dict[str, FakeWorksheet] = worksheets or {}
+        self.batch_update_calls: list[dict] = []
+
+    def fetch_sheet_metadata(self) -> dict:
+        return {"sheets": [{"properties": {"sheetId": 0}, "conditionalFormats": []}]}
+
+    def batch_update(self, body: dict) -> None:
+        self.batch_update_calls.append(body)
 
     def worksheet(self, title: str) -> FakeWorksheet:
         if title not in self._worksheets:
@@ -270,3 +292,24 @@ def test_upsert_job_row_only_persists_non_new_and_clear_preserves_header():
     deleted = syncer.clear_data_rows()
     assert deleted == 1
     assert ws.rows == [HEADER]
+
+
+def test_style_worksheet_applies_header_colors_freeze_and_status_rules():
+    ws = FakeWorksheet("Job_Tracker", rows=[HEADER])
+    ws.row_count = 500
+    sp = FakeSpreadsheet({"Job_Tracker": ws})
+    syncer = SheetsSync(sp, sheet_name="Job_Tracker")
+
+    syncer.style_worksheet()
+
+    assert ws.freeze_calls[-1] == 1
+    assert ws.basic_filter_calls[-1] == (1, 1, 500, len(HEADER))
+    assert len(ws.batch_format_calls) >= 1
+    header_ranges = {entry["range"] for entry in ws.batch_format_calls[-1]}
+    for col in ("A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1", "I1", "J1"):
+        assert col in header_ranges
+
+    reqs = sp.batch_update_calls[-1]["requests"]
+    assert any("setDataValidation" in r for r in reqs)
+    cond_rules = [r for r in reqs if "addConditionalFormatRule" in r]
+    assert len(cond_rules) == 6  # 5 Status pill colors + 1 alternating row rule

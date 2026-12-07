@@ -1569,6 +1569,7 @@ class SheetsSync:
         except gspread.WorksheetNotFound:
             ws = self.spreadsheet.add_worksheet(title=self.sheet_name, rows=1000, cols=len(HEADER))
             ws.append_row(HEADER, value_input_option="RAW")
+            self._safe_style_worksheet(ws)
             return ws
 
         rows = ws.get_all_values()
@@ -1709,7 +1710,266 @@ class SheetsSync:
         deleted = max(0, len(rows) - 1)
         self.worksheet.clear()
         self.worksheet.update([list(HEADER)], value_input_option="RAW")
+        self._safe_style_worksheet(self.worksheet)
         return deleted
+
+    @staticmethod
+    def _hex_to_rgb_float(hex_color: str) -> dict[str, float]:
+        h = hex_color.lstrip("#")
+        return {
+            "red": round(int(h[0:2], 16) / 255.0, 4),
+            "green": round(int(h[2:4], 16) / 255.0, 4),
+            "blue": round(int(h[4:6], 16) / 255.0, 4),
+        }
+
+    def _safe_style_worksheet(self, ws: Any) -> None:
+        if not hasattr(ws, "batch_format") or not hasattr(self.spreadsheet, "batch_update"):
+            return
+        try:
+            self.style_worksheet(ws)
+        except Exception as exc:
+            logger.warning("Could not apply visual styling to worksheet '%s': %s", self.sheet_name, exc)
+
+    def style_worksheet(self, ws: Any | None = None) -> None:
+        """Apply Guide Map header colors, column widths, frozen header, and Status pill rules."""
+        target_ws = ws or self.worksheet
+        sheet_id = target_ws.id
+        num_cols = len(HEADER)
+        row_limit = max(2, int(getattr(target_ws, "row_count", 1000) or 1000))
+
+        ink_rgb = self._hex_to_rgb_float("#1D201B")
+        rule_rgb = self._hex_to_rgb_float("#2C2E2A")
+        soft_border_rgb = self._hex_to_rgb_float("#E4DFD2")
+
+        # 1. Per-column Guide Map header colors & widths
+        column_specs = [
+            ("A1", "#E8E2D2", 165),  # Timestamp_Scraped
+            ("B1", "#E6B8FA", 155),  # Role_Category (Lilac)
+            ("C1", "#8ED462", 290),  # Job_Title (Meadow Green)
+            ("D1", "#BCE59E", 210),  # Company (Soft Sage)
+            ("E1", "#F6CC46", 220),  # Location (Sun Yellow)
+            ("F1", "#58ACE6", 120),  # Platform (Sky Blue)
+            ("G1", "#BCE3FA", 120),  # Date_Posted (Soft Sky)
+            ("H1", "#FFD1A9", 165),  # Experience_Level (Warm Apricot)
+            ("I1", "#E2E8F0", 260),  # Job_URL (Cool Slate)
+            ("J1", "#FF8473", 130),  # Status (Guide Coral)
+        ]
+
+        header_border = {
+            "top": {"style": "SOLID", "color": rule_rgb},
+            "bottom": {"style": "SOLID_MEDIUM", "color": rule_rgb},
+            "left": {"style": "SOLID", "color": soft_border_rgb},
+            "right": {"style": "SOLID", "color": soft_border_rgb},
+        }
+
+        formats: list[dict[str, Any]] = [
+            {
+                "range": f"A2:J{row_limit}",
+                "format": {
+                    "backgroundColor": self._hex_to_rgb_float("#FCFBF7"),
+                    "textFormat": {
+                        "foregroundColor": ink_rgb,
+                        "fontSize": 10,
+                        "bold": False,
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "horizontalAlignment": "LEFT",
+                    "wrapStrategy": "WRAP",
+                    "borders": {
+                        "bottom": {"style": "SOLID", "color": soft_border_rgb},
+                    },
+                },
+            },
+            {
+                "range": f"F2:G{row_limit}",
+                "format": {"horizontalAlignment": "CENTER"},
+            },
+            {
+                "range": f"I2:I{row_limit}",
+                "format": {"wrapStrategy": "CLIP"},
+            },
+            {
+                "range": f"J2:J{row_limit}",
+                "format": {
+                    "horizontalAlignment": "CENTER",
+                    "textFormat": {"bold": True, "foregroundColor": ink_rgb},
+                },
+            },
+        ]
+
+        for cell_ref, bg_hex, _ in column_specs:
+            formats.append(
+                {
+                    "range": cell_ref,
+                    "format": {
+                        "backgroundColor": self._hex_to_rgb_float(bg_hex),
+                        "textFormat": {
+                            "foregroundColor": ink_rgb,
+                            "fontSize": 10,
+                            "bold": True,
+                        },
+                        "horizontalAlignment": "CENTER",
+                        "verticalAlignment": "MIDDLE",
+                        "wrapStrategy": "CLIP",
+                        "borders": header_border,
+                    },
+                }
+            )
+
+        target_ws.batch_format(formats)
+        target_ws.freeze(rows=1)
+        try:
+            target_ws.set_basic_filter(1, 1, row_limit, num_cols)
+        except Exception:
+            pass
+
+        requests: list[dict[str, Any]] = [
+            # Header row height (38px) & comfortable data row height (32px)
+            {
+                "updateDimensionProperties": {
+                    "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 0, "endIndex": 1},
+                    "properties": {"pixelSize": 38},
+                    "fields": "pixelSize",
+                }
+            },
+            {
+                "updateDimensionProperties": {
+                    "range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": 1, "endIndex": row_limit},
+                    "properties": {"pixelSize": 32},
+                    "fields": "pixelSize",
+                }
+            },
+        ]
+
+        for idx, (_, _, px_width) in enumerate(column_specs):
+            requests.append(
+                {
+                    "updateDimensionProperties": {
+                        "range": {
+                            "sheetId": sheet_id,
+                            "dimension": "COLUMNS",
+                            "startIndex": idx,
+                            "endIndex": idx + 1,
+                        },
+                        "properties": {"pixelSize": px_width},
+                        "fields": "pixelSize",
+                    }
+                }
+            )
+
+        # Status dropdown validation on J2:J<row_limit>
+        status_choices = ["Saved", "Applied", "Interview", "Rejected", "New"]
+        requests.append(
+            {
+                "setDataValidation": {
+                    "range": {
+                        "sheetId": sheet_id,
+                        "startRowIndex": 1,
+                        "endRowIndex": row_limit,
+                        "startColumnIndex": 9,
+                        "endColumnIndex": 10,
+                    },
+                    "rule": {
+                        "condition": {
+                            "type": "ONE_OF_LIST",
+                            "values": [{"userEnteredValue": s} for s in status_choices],
+                        },
+                        "showCustomUi": True,
+                        "strict": False,
+                    },
+                }
+            }
+        )
+
+        # Clear existing conditional format rules on this sheet before re-adding
+        try:
+            meta = self.spreadsheet.fetch_sheet_metadata()
+            for sh in meta.get("sheets", []):
+                if sh.get("properties", {}).get("sheetId") == sheet_id:
+                    existing_rules = sh.get("conditionalFormats", [])
+                    for r_idx in range(len(existing_rules) - 1, -1, -1):
+                        requests.append(
+                            {
+                                "deleteConditionalFormatRule": {
+                                    "sheetId": sheet_id,
+                                    "index": r_idx,
+                                }
+                            }
+                        )
+                    break
+        except Exception:
+            pass
+
+        status_colors = [
+            ("Saved", "#F6CC46"),
+            ("Applied", "#58ACE6"),
+            ("Interview", "#8ED462"),
+            ("Rejected", "#E6B8FA"),
+            ("New", "#FF8473"),
+        ]
+        for rule_pos, (status_label, bg_hex) in enumerate(status_colors):
+            requests.append(
+                {
+                    "addConditionalFormatRule": {
+                        "rule": {
+                            "ranges": [
+                                {
+                                    "sheetId": sheet_id,
+                                    "startRowIndex": 1,
+                                    "endRowIndex": row_limit,
+                                    "startColumnIndex": 9,
+                                    "endColumnIndex": 10,
+                                }
+                            ],
+                            "booleanRule": {
+                                "condition": {
+                                    "type": "TEXT_EQ",
+                                    "values": [{"userEnteredValue": status_label}],
+                                },
+                                "format": {
+                                    "backgroundColor": self._hex_to_rgb_float(bg_hex),
+                                    "textFormat": {
+                                        "foregroundColor": ink_rgb,
+                                        "bold": True,
+                                    },
+                                },
+                            },
+                        },
+                        "index": rule_pos,
+                    }
+                }
+            )
+
+        # Subtle alternating ivory tint on even data rows (columns A:I)
+        requests.append(
+            {
+                "addConditionalFormatRule": {
+                    "rule": {
+                        "ranges": [
+                            {
+                                "sheetId": sheet_id,
+                                "startRowIndex": 1,
+                                "endRowIndex": row_limit,
+                                "startColumnIndex": 0,
+                                "endColumnIndex": 9,
+                            }
+                        ],
+                        "booleanRule": {
+                            "condition": {
+                                "type": "CUSTOM_FORMULA",
+                                "values": [{"userEnteredValue": "=ISEVEN(ROW())"}],
+                            },
+                            "format": {
+                                "backgroundColor": self._hex_to_rgb_float("#F5F1E4"),
+                            },
+                        },
+                    },
+                    "index": len(status_colors),
+                }
+            }
+        )
+
+        self.spreadsheet.batch_update({"requests": requests})
 
 
 def setup_logging(verbose: bool = False) -> None:
